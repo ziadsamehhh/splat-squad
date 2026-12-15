@@ -96,6 +96,7 @@ kbd{background:#2b3556;border-radius:5px;padding:1px 6px;font:600 12px Rubik}
     <div id="swatches"></div>
     <label>Your gun (switch any time with 1–4)</label>
     <div id="guns"></div>
+    <div class="row" style="margin-top:8px"><button class="b ghost" id="bTut" style="flex:0 0 auto;font-size:13px;padding:8px 14px;min-height:40px">Tutorial: On</button></div>
     <label>Game mode (the host picks)</label>
     <div id="modes" class="row" style="margin-top:0"><button class="b ghost md on" data-m="coop">Co-op vs bots</button><button class="b ghost md" data-m="ffa">Free-for-all</button><button class="b ghost md" data-m="team">2v2 Teams</button></div>
     <div class="row" style="margin-top:12px"><button class="b" id="bHost">Host a room</button><button class="b ghost" id="bSolo">Solo</button></div>
@@ -125,7 +126,7 @@ kbd{background:#2b3556;border-radius:5px;padding:1px 6px;font:600 12px Rubik}
   <div id="hint"></div>
   <div id="tut" class="box hide"><div class="k" id="tutk"></div><div class="t" id="tutt"></div><div class="s" id="tuts"></div></div>
 </div>
-<div id="pause" class="hide"><div>Click to play<small id="psub">Esc releases the mouse</small></div></div>
+<div id="pause" class="hide"><div>Click to play<small id="psub">Esc releases the mouse</small><button class="b" id="pSkip" style="margin-top:16px;width:auto;padding:12px 22px">Skip tutorial</button></div></div>
 
 <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -143,9 +144,10 @@ const GUNS=[
   {name:'Pump Blaster',desc:'Shotgun, huge up close',rate:.75,dmg:14,pel:8,spread:.065,ads:.045,mag:6,rel:1.8,speed:65,zoom:1.25,auto:0,kick:.045,hs:1.5,snd:.7},
   {name:'Longshot',desc:'Sniper, 4x scope',rate:1.1,dmg:110,pel:1,spread:.06,ads:.0005,mag:5,rel:2,speed:150,zoom:4,auto:0,kick:.05,hs:2,snd:.55,scope:1},
   {name:'Pocket Popper',desc:'Pistol, quick and accurate',rate:.17,dmg:28,pel:1,spread:.01,ads:.003,mag:12,rel:1,speed:90,zoom:1.35,auto:0,kick:.014,hs:1.5,snd:1.4},
+  {name:'MINIGUN',desc:'Power-up',rate:.045,dmg:20,pel:1,spread:.028,ads:.028,mag:150,rel:0,speed:95,zoom:1,auto:1,kick:.0025,hs:1.5,snd:.8},
 ];
 let gunId=0;try{gunId=Math.min(3,Math.max(0,+localStorage.getItem('ss_gun')||0))}catch(e){}
-GUNS.forEach((g,i)=>{const b=document.createElement('button');b.className='gn'+(i===gunId?' on':'');b.innerHTML=`${i+1}. ${g.name}<small>${g.desc}</small>`;
+GUNS.slice(0,4).forEach((g,i)=>{const b=document.createElement('button');b.className='gn'+(i===gunId?' on':'');b.innerHTML=`${i+1}. ${g.name}<small>${g.desc}</small>`;
   b.onclick=()=>{gunId=i;try{localStorage.setItem('ss_gun',i)}catch(e){}[...$('guns').children].forEach((x,j)=>x.classList.toggle('on',j===i))};$('guns').appendChild(b)});
 // gun models: built from parts, pointing down -z, origin at the receiver
 function buildGun(id,accent){
@@ -154,7 +156,7 @@ function buildGun(id,accent){
   const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),C=(r,l,s=12)=>new THREE.CylinderGeometry(r,r,l,s);
   const dark=0x1d2026,mid=0x3b414b,wood=0x7a4a26,blk=0x0d0d0d;
   const dot=c=>new THREE.MeshBasicMaterial({color:c});
-  let tip,sightY,pump=null;
+  let tip,sightY,pump=null,spin=null;
   if(id===0){// assault rifle
     M(B(.07,.1,.42),dark,0,0,0);M(B(.072,.025,.2),accent,0,.035,-.08);
     M(B(.066,.085,.24),mid,0,-.004,-.32);M(C(.017,.26),blk,0,.005,-.56,X);M(C(.026,.05),blk,0,.005,-.7,X);
@@ -181,6 +183,16 @@ function buildGun(id,accent){
     M(B(.02,.035,.03),blk,0,.045,-.13);M(B(.02,.035,.03),blk,0,.045,.02);
     M(new THREE.SphereGeometry(.014,8,6),mid,.05,.01,.1);
     sightY=.085;tip=new V3(0,.008,-.93);
+  }else if(id===4){// minigun: six spinning barrels, motor, carry handle, ammo box and belt
+    spin=new THREE.Group();spin.position.set(0,0,-.42);g.add(spin);
+    for(let k=0;k<6;k++){const a=k/6*6.283,b=new THREE.Mesh(C(.014,.62,8),new THREE.MeshStandardMaterial({color:blk,roughness:.35,metalness:.6}));b.rotation.x=X;b.position.set(Math.cos(a)*.045,Math.sin(a)*.045,-.05);spin.add(b)}
+    for(const z of [.2,-.1,-.33]){const r=new THREE.Mesh(C(.068,.03,18),new THREE.MeshStandardMaterial({color:mid,roughness:.4,metalness:.5}));r.rotation.x=X;r.position.z=z;spin.add(r)}
+    M(C(.075,.26,18),dark,0,0,-.03,X);
+    M(B(.15,.16,.3),dark,0,0,.2);M(B(.152,.03,.2),accent,0,.06,.18);
+    M(B(.03,.1,.03),blk,0,.11,.08);M(B(.03,.03,.22),blk,0,.16,.03);M(B(.03,.1,.03),blk,0,.11,-.03);
+    M(B(.12,.16,.18),0x4a5a2a,-.14,-.06,.18);M(B(.03,.04,.16),0xc9a227,-.07,-.03,.06);
+    M(B(.05,.13,.06),dark,0,-.14,.28,-.3);
+    sightY=.16;tip=new V3(0,0,-.82);
   }else{// pistol
     M(B(.045,.05,.22),dark,0,.02,-.02);M(B(.047,.012,.14),accent,0,.048,-.03);
     M(B(.042,.04,.18),mid,0,-.022,-.01);M(B(.04,.12,.055),dark,0,-.09,.06,-.25);
@@ -188,7 +200,7 @@ function buildGun(id,accent){
     M(B(.03,.014,.01),blk,0,.053,.08);M(new THREE.CircleGeometry(.003,8),0,0,.06,-.126,0,dot(0x40ff60));
     sightY=.058;tip=new V3(0,.02,-.17);
   }
-  g.userData={tip,sightY,pump};return g;
+  g.userData={tip,sightY,pump,spin};return g;
 }
 document.querySelectorAll('.md').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.md').forEach(x=>x.classList.toggle('on',x===b))});
 
@@ -328,6 +340,41 @@ function splat(p,n,c){
 }
 function burst(p,c,n=8){for(let i=0;i<n;i++){const m=new THREE.Mesh(ballGeo,bmat(c));m.scale.setScalar(.5+Math.random()*.5);m.position.copy(p);scene.add(m);parts.push({m,v:new V3(Math.random()-.5,Math.random()*.9,Math.random()-.5).multiplyScalar(7),life:.5})}}
 
+// ---------- minigun power-up ----------
+const miniLight=new THREE.PointLight(0xffb020,0,12);scene.add(miniLight);
+let miniView=null,miniTakeT=0,miniSeq=1;
+function makeMiniView(x,z){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const glow=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  const add=(geo,m,y)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;g.add(o);return o};
+  const ring=add(new THREE.RingGeometry(1.15,1.4,48),glow(0xffc030,.95),.03);ring.rotation.x=-Math.PI/2;
+  const ring2=add(new THREE.RingGeometry(.7,.78,40),glow(0xffe080,.7),.035);ring2.rotation.x=-Math.PI/2;
+  const disc=add(new THREE.CircleGeometry(1.15,48),glow(0xff9a10,.25),.025);disc.rotation.x=-Math.PI/2;
+  add(new THREE.CylinderGeometry(1.15,1.35,3,40,1,true),glow(0xffb020,.13),1.5);
+  add(new THREE.CylinderGeometry(.22,.22,40,12,1,true),glow(0xffd060,.12),20);
+  const gm=buildGun(4,0xffcc00);gm.scale.setScalar(1.7);gm.position.y=1.3;g.add(gm);
+  g.userData={ring,ring2,disc,gm,t:0};scene.add(g);return g;
+}
+function syncMini(m,dt){
+  if(!m){if(miniView){scene.remove(miniView);miniView=null;miniLight.intensity=0}return}
+  if(!miniView||miniView.userData.id!==m[0]){if(miniView)scene.remove(miniView);miniView=makeMiniView(m[1],m[2]);miniView.userData.id=m[0]}
+  const u=miniView.userData;u.t+=dt;u.gm.rotation.y+=dt*1.5;u.gm.position.y=1.3+Math.sin(u.t*2)*.15;
+  const s=1+Math.sin(u.t*4)*.06;u.ring.scale.set(s,s,1);u.ring2.rotation.z-=dt*2;u.disc.material.opacity=.2+Math.sin(u.t*4)*.08;
+  if(u.gm.userData.spin)u.gm.userData.spin.rotation.z+=dt*6;
+  miniLight.position.set(m[1],1.6,m[2]);miniLight.intensity=2.5+Math.sin(u.t*4)*.8;
+  miniTakeT-=dt;
+  if(!me.down&&gunId!==4&&miniTakeT<=0&&Math.hypot(me.pos.x-m[1],me.pos.z-m[2])<1.5){miniTakeT=.5;
+    if(isHost)takeMini(myId,m[0]);else if(hostConn&&hostConn.open)hostConn.send({t:'take',id:m[0]})}
+}
+function gotMini(){if(gunId!==4)me.prevGun=gunId;setGun(4,true);me.ammos[4]=GUNS[4].mag;$('pop').textContent='MINIGUN!';popA=1;snd('kill')}
+function spawnMini(){
+  let x=0,z=0;for(let t=0;t<50;t++){x=(Math.random()*2-1)*24;z=(Math.random()*2-1)*24;if(!boxes.some(b=>x+1.7>b.min.x&&x-1.7<b.max.x&&z+1.7>b.min.z&&z-1.7<b.max.z))break}
+  G.mini={id:miniSeq++,x:+x.toFixed(2),z:+z.toFixed(2)};const t='A MINIGUN dropped! Find the glowing circle.';feedMsg(t);broadcast({t:'feed',txt:t});$('pop').textContent='Minigun drop!';popA=1}
+function takeMini(pid,id){
+  if(!G.mini||G.mini.id!==id)return;G.mini=null;G.miniT=80+Math.random()*30;
+  const n=pid===myId?myName:(players[pid]||{}).n||'Someone',t=n+' grabbed the MINIGUN!';feedMsg(t);broadcast({t:'feed',txt:t});
+  if(pid===myId)gotMini();else sendTo(pid,{t:'gotmini'})}
+
 // ---------- paint grenades ----------
 const GR=5.5,grens=[],grenGeo=new THREE.SphereGeometry(.085,14,10),grenBody=new THREE.MeshStandardMaterial({color:0x3a4a2c,roughness:.5,metalness:.2});
 let shakeA=0;const gp=new V3(),gc2=new V3();
@@ -419,16 +466,16 @@ function spawnPoint(){
   }
   return[0,0];
 }
-function respawn(){const[sx,sz]=spawnPoint();me.pos.set(sx,0,sz);me.yaw=mode==='team'?(myTeam?Math.PI:0):Math.random()*6.28;me.pitch=0;me.vel.set(0,0,0);me.hp=MAXHP;me.down=false;me.ammos=GUNS.map(g=>g.mag);me.grens=3;me.reloadT=0;me.streak=0}
+function respawn(){const[sx,sz]=spawnPoint();me.pos.set(sx,0,sz);me.yaw=mode==='team'?(myTeam?Math.PI:0):Math.random()*6.28;me.pitch=0;me.vel.set(0,0,0);me.hp=MAXHP;me.down=false;if(gunId===4&&gun)setGun(me.prevGun||0,true);me.ammos=GUNS.map(g=>g.mag);me.grens=3;me.reloadT=0;me.streak=0}
 function heal(){if(me.down){me.down=false;feedMsg(myName+' is back up')}me.hp=MAXHP;me.grens=3}
 
 // view model gun (rebuilt when you switch)
 const gunRig=new THREE.Group();camera.add(gunRig);gunRig.visible=false;
 const flash=new THREE.PointLight(0xffd9a0,0,6);camera.add(flash);
-const HIPS=[new V3(.15,-.15,-.34),new V3(.15,-.15,-.36),new V3(.15,-.15,-.38),new V3(.13,-.13,-.3)];
+const HIPS=[new V3(.15,-.15,-.34),new V3(.15,-.15,-.36),new V3(.15,-.15,-.38),new V3(.13,-.13,-.3),new V3(.17,-.21,-.46)];
 let gun=null,HIP=HIPS[0],ADS=new V3(),clickQ=false;
 const HANDS=[{r:[0,-.09,.13],l:[0,-.04,-.33],el:[-.4,-.45,.05]},{r:[0,-.08,.12],l:[0,-.03,-.33],el:[-.4,-.45,.05]},
-  {r:[0,-.08,.15],l:[0,-.06,-.2],el:[-.4,-.45,.1]},{r:[0,-.08,.07],l:[-.04,-.1,.08],el:[-.32,-.45,.3]}];
+  {r:[0,-.08,.15],l:[0,-.06,-.2],el:[-.4,-.45,.1]},{r:[0,-.08,.07],l:[-.04,-.1,.08],el:[-.32,-.45,.3]},{r:[0,-.14,.28],l:[0,.15,.04],el:[-.4,-.35,.2]}];
 const ER=new V3(.34,-.5,.3),ZF=new V3(0,0,1),ta=new V3(),tb=new V3();
 const gloveM=new THREE.MeshStandardMaterial({color:0x22252b,roughness:.8});
 function makeArm(color){
@@ -443,6 +490,7 @@ function makeArm(color){
 function aimArm(a,hand,elbow){a.position.copy(hand);a.quaternion.setFromUnitVectors(ZF,tb.subVectors(elbow,hand).normalize())}
 function updArms(){
   if(!gun||!gun.userData.armR)return;const u=gun.userData,h=HANDS[gunId],G=GUNS[gunId];
+  if(u.spin){u.sv=(u.sv||0)+(((firing&&locked)?45:0)-(u.sv||0))*.08;u.spin.rotation.z+=u.sv*.016}
   aimArm(u.armR,ta.set(h.r[0],h.r[1],h.r[2]+recoil*.01),ER);
   let lx=h.l[0],ly=h.l[1],lz=h.l[2];
   if(me.reloadT>0){const k=Math.sin(Math.min(1,1-me.reloadT/G.rel)*Math.PI);lx-=.04*k;ly-=.17*k;lz+=(gunId===1?.2:.26)*k}
@@ -460,7 +508,7 @@ function setGun(i,quiet){
 
 addEventListener('keydown',e=>{if(!started||document.activeElement.tagName==='INPUT')return;if(e.code==='Enter'&&tut<TUT.length){tut=TUT.length;$('tut').classList.add('hide')}if(['Space','KeyC'].includes(e.code))e.preventDefault();
   if(!keys[e.code]){if(e.code==='KeyC')trySlide();if(e.code==='KeyR')reload();if(e.code==='KeyG')throwGren();
-    if(/^Digit[1-4]$/.test(e.code)&&!me.down){const i=+e.code[5]-1;if(i!==gunId)setGun(i)}}
+    if(/^Digit[1-4]$/.test(e.code)&&!me.down&&gunId!==4){const i=+e.code[5]-1;if(i!==gunId)setGun(i)}}
   keys[e.code]=true});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=scoping=false});
@@ -470,10 +518,14 @@ addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(!locked)return;const s=.0022*camera.fov/75;tutLook+=Math.abs(e.movementX)+Math.abs(e.movementY);me.yaw-=e.movementX*s;me.pitch=Math.max(-1.5,Math.min(1.5,me.pitch-e.movementY*s))});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===document.body;$('pause').classList.toggle('hide',locked||!started);if(!locked){firing=scoping=false}});
 $('pause').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();try{const r=document.body.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+let tutOn=true;try{tutOn=localStorage.getItem('ss_tut')!=='0'}catch(e){}
+$('bTut').textContent='Tutorial: '+(tutOn?'On':'Off');
+$('bTut').onclick=()=>{tutOn=!tutOn;$('bTut').textContent='Tutorial: '+(tutOn?'On':'Off');try{localStorage.setItem('ss_tut',tutOn?'1':'0')}catch(e){}};
+$('pSkip').onclick=e=>{e.stopPropagation();tut=TUT.length;$('tut').classList.add('hide');$('pSkip').style.display='none';$('pause').onclick()};
 
 const hspeed=()=>Math.hypot(me.vel.x,me.vel.z);
 function trySlide(){if(me.down||!me.ground||me.slideT>0)return;const hs=hspeed();if(hs>7){me.slideT=.9;const k=Math.max(14,hs*1.35)/hs;me.vel.x*=k;me.vel.z*=k;snd('slide')}}
-function reload(){const g=GUNS[gunId];if(me.down||me.ammos[gunId]>=g.mag||me.reloadT>0)return;me.reloadT=g.rel;snd('reload')}
+function reload(){const g=GUNS[gunId];if(gunId===4||me.down||me.ammos[gunId]>=g.mag||me.reloadT>0)return;me.reloadT=g.rel;snd('reload')}
 let dirA=0,dirAng=0,popA=0;
 function hurt(d,by,bn,src){if(me.down)return;me.hp-=d;me.hurtT=0;painA=Math.min(1,painA+.45);snd('hurt');
   if(src){const dx=src[0]-me.pos.x,dz=src[1]-me.pos.z,f=dx*-Math.sin(me.yaw)+dz*-Math.cos(me.yaw),r=dx*Math.cos(me.yaw)+dz*-Math.sin(me.yaw);dirAng=Math.atan2(r,f);dirA=1}
@@ -501,7 +553,7 @@ function updateMe(dt){
     me.crouch=!!keys.KeyC&&me.slideT<=0;
     const sprint=(keys.ShiftLeft||keys.ShiftRight)&&keys.KeyW&&!scoping&&!me.crouch&&me.reloadT<=0;
     if(me.slideT>0){me.slideT-=dt;const f=Math.exp(-1.3*dt);me.vel.x*=f;me.vel.z*=f;if(hs<4)me.slideT=0}
-    else if(me.vaultT<=0){const sp=me.crouch?3:sprint?9.5:scoping?3.8:6.5,ac=me.ground?13:2.5,k=Math.min(1,ac*dt);me.vel.x+=(wx*sp-me.vel.x)*k;me.vel.z+=(wz*sp-me.vel.z)*k}
+    else if(me.vaultT<=0){const sp=(me.crouch?3:sprint?9.5:scoping?3.8:6.5)*(gunId===4?.85:1),ac=me.ground?13:2.5,k=Math.min(1,ac*dt);me.vel.x+=(wx*sp-me.vel.x)*k;me.vel.z+=(wz*sp-me.vel.z)*k}
     // vault over low cover when sprinting or sliding into it
     if(me.vaultT>0)me.vaultT-=dt;
     else if((sprint||me.slideT>0)&&me.ground&&hs>5){
@@ -515,7 +567,8 @@ function updateMe(dt){
     // shooting
     const g=GUNS[gunId];me.fireCd-=dt;me.switchT-=dt;
     if(me.reloadT>0){me.reloadT-=dt;if(me.reloadT<=0){me.ammos[gunId]=g.mag;snd('reload')}}
-    if((g.auto?firing:clickQ)&&me.fireCd<=0&&me.reloadT<=0&&me.switchT<=0){clickQ=false;if(me.ammos[gunId]>0){fire();me.fireCd=g.rate;if(!me.ammos[gunId])reload()}else reload()}
+    if(gunId===4&&me.ammos[4]<=0){setGun(me.prevGun||0,true);feedMsg('Minigun empty, back to '+GUNS[gunId].name)}
+    else if((g.auto?firing:clickQ)&&me.fireCd<=0&&me.reloadT<=0&&me.switchT<=0){clickQ=false;if(me.ammos[gunId]>0){fire();me.fireCd=g.rate;if(!me.ammos[gunId])reload()}else reload()}
     me.hurtT+=dt;if(me.hurtT>4&&me.hp<MAXHP)me.hp=Math.min(MAXHP,me.hp+16*dt);
   }
   me.vel.y-=20*dt;
@@ -599,7 +652,7 @@ function updateBalls(dt){
 // ---------- networking ----------
 let peer=null,isHost=false,conns=[],hostConn=null,myId='me',roomCode='';
 const players={};// host only: id -> pose
-const G={wave:0,inter:20,over:0,msg:''};let netG={wave:0,left:0,msg:''};
+const G={wave:0,inter:20,over:0,msg:'',mini:null,miniT:90,nextMini:3+(Math.random()<.5?1:0)};let netG={wave:0,left:0,msg:''};
 let bots=[],botSeq=1;
 const pose=()=>({t:'p',n:myName,c:myColor,tm:myTeam,x:+me.pos.x.toFixed(2),y:+me.pos.y.toFixed(2),z:+me.pos.z.toFixed(2),yaw:+me.yaw.toFixed(2),e:+me.eye.toFixed(2),g:gunId,d:me.down,hp:Math.round(me.hp),k:me.kills});
 function broadcast(m,except){for(const c of conns)if(c.open&&c!==except)try{c.send(m)}catch(e){}}
@@ -626,6 +679,7 @@ function startHost(){
     c.on('data',d=>{
       if(d.t==='p')players[c.peer]=d;
       else if(d.t==='shot'){d.from=c.peer;recvShot(d);broadcast(d,c)}
+      else if(d.t==='take')takeMini(c.peer,d.id);
       else if(d.t==='gren'){d.from=c.peer;spawnGren(new V3(...d.o),new V3(...d.v),d.c,'other',d.tm);broadcast(d,c)}
       else if(d.t==='hit')damageBot(d.id,Math.min(250,+d.dmg||22),(players[c.peer]||{}).n||'?',c.peer);
       else if(d.t==='phit'){if(d.to===myId)hurt(Math.min(250,d.dmg),d.by,d.bn,d.s);else sendTo(d.to,d)}
@@ -650,6 +704,7 @@ function startJoin(code){
 function onClientData(d){
   if(d.t==='s'){applyBots(d.b);allPoses=d.pl;allPoses[myId]=pose();syncRemotes(d.pl);netG=d.g}
   else if(d.t==='shot'){if(d.from!==myId)recvShot(d)}
+  else if(d.t==='gotmini')gotMini();
   else if(d.t==='gren'){if(d.from!==myId)spawnGren(new V3(...d.o),new V3(...d.v),d.c,d.bot?'bot':'other',d.tm)}
   else if(d.t==='cfg'){mode=d.mode;myTeam=d.tm;applyColor();respawn()}
   else if(d.t==='phit')hurt(Math.min(250,d.dmg),d.by,d.bn,d.s);
@@ -679,6 +734,7 @@ function hostUpdate(dt){
   allPoses={...players};allPoses[myId]=pose();
   const all=Object.values(allPoses),alive=all.filter(p=>!p.d);
   if(mode!=='coop'){
+    if(!G.mini){G.miniT-=dt;if(G.miniT<=0)spawnMini()}
     G.grace=Math.max(0,(G.grace||0)-dt);
     if(G.over>0){G.over-=dt;if(G.over<=0){G.msg='';G.grace=1.5;for(const id in players)players[id].k=0;broadcast({t:'heal',r:1,k:1});me.kills=0;heal();respawn()}}
     else if(!G.grace){let win=null;
@@ -686,9 +742,9 @@ function hostUpdate(dt){
       else{const s=[0,0];for(const p of all)s[p.tm||0]+=p.k;if(s[0]>=WIN_TEAM)win='Blue team wins!';else if(s[1]>=WIN_TEAM)win='Yellow team wins!'}
       if(win){G.over=6;G.msg=win+' New round soon…';feedMsg(win);broadcast({t:'feed',txt:win})}}
   }
-  else if(G.over>0){G.over-=dt;G.msg='Squad wiped on wave '+G.wave+'!';if(G.over<=0){bots=[];G.wave=0;G.inter=5;broadcast({t:'heal',r:1});heal();respawn()}}
+  else if(G.over>0){G.over-=dt;G.msg='Squad wiped on wave '+G.wave+'!';if(G.over<=0){bots=[];G.wave=0;G.inter=5;G.mini=null;G.nextMini=3+(Math.random()<.5?1:0);broadcast({t:'heal',r:1});heal();respawn()}}
   else if(!alive.length){G.over=4;const t='Squad wiped! Restarting…';feedMsg(t);broadcast({t:'feed',txt:t})}
-  else if(G.inter>0){G.inter-=dt;G.msg=(G.wave?'Wave '+G.wave+' cleared! ':'')+'Next wave in '+Math.ceil(G.inter);if(G.inter<=0){G.wave++;spawnWave();G.msg='Wave '+G.wave;setTimeout(()=>{if(G.msg==='Wave '+G.wave)G.msg=''},1500)}}
+  else if(G.inter>0){G.inter-=dt;G.msg=(G.wave?'Wave '+G.wave+' cleared! ':'')+'Next wave in '+Math.ceil(G.inter);if(G.inter<=0){G.wave++;spawnWave();if(G.wave>=G.nextMini){G.nextMini=G.wave+3+(Math.random()<.5?1:0);spawnMini()}G.msg='Wave '+G.wave;setTimeout(()=>{if(G.msg==='Wave '+G.wave)G.msg=''},1500)}}
   else if(!bots.length){G.inter=6;broadcast({t:'heal'});heal()}
   const cdBase=Math.max(.7,2-G.wave*.1);
   for(const b of bots){
@@ -715,7 +771,7 @@ function hostUpdate(dt){
   }
   applyBots(bots.map(b=>[b.id,b.p.x,b.p.y,b.p.z,b.yaw,b.hp]));
   syncRemotes(players);
-  netG={wave:G.wave,left:bots.length,msg:G.msg};
+  netG={wave:G.wave,left:bots.length,msg:G.msg,mini:G.mini?[G.mini.id,G.mini.x,G.mini.z]:null};
 }
 let netT=0;
 function netTick(){
@@ -726,7 +782,7 @@ function netTick(){
 // ---------- start ----------
 function begin(){
   started=true;$('lobby').classList.add('hide');$('hud').classList.remove('hide');$('pause').classList.remove('hide');
-  applyColor();respawn();tut=0;tutT=0;tutLook=0;tutShots=0;tutSwitched=false;tutVault=false;tutGren=false;
+  applyColor();respawn();tut=tutOn?0:TUT.length;tutT=0;tutLook=0;tutShots=0;tutSwitched=false;tutVault=false;tutGren=false;
 }
 $('bHost').onclick=()=>{if(peer)return;readName();initAudio();startHost()};
 $('bJoin').onclick=()=>{if(peer)return;readName();initAudio();startJoin($('code').value)};
@@ -747,6 +803,7 @@ function hud(dt){
   dirA=Math.max(0,dirA-dt*.9);$('dmgdir').style.opacity=dirA;$('dmgdir').style.transform=`rotate(${dirAng}rad)`;
   popA=Math.max(0,popA-dt*.8);$('pop').style.opacity=Math.min(1,popA*2);$('pop').style.transform=`translate(-50%,-50%) scale(${1+Math.max(0,popA-.85)*3})`;
   for(let i=dnums.length-1;i>=0;i--){const d=dnums[i];d.t+=dt;d.p.y+=dt*1.1;const s=d.p.clone().project(camera);if(d.t>.9||s.z>1){d.el.remove();dnums.splice(i,1);continue}d.el.style.left=((s.x+1)/2*innerWidth)+'px';d.el.style.top=((1-s.y)/2*innerHeight)+'px';d.el.style.opacity=1-Math.max(0,d.t-.45)/.45}
+  $('pSkip').style.display=tut<TUT.length?'':'none';
   const scoped=GUNS[gunId].scope&&scopeAmt>.85;$('scope').style.opacity=scoped?1:0;$('cross').style.opacity=scopeAmt>.5||me.down?0:1;
   let h='';
   if(me.down&&mode!=='coop')h=`You got splatted! Respawning in ${Math.max(1,Math.ceil(me.respT||0))}…`;
@@ -782,14 +839,14 @@ function tutorial(dt){
   if(tut>=TUT.length||!locked){if(tut>=TUT.length)el.classList.add('hide');return}
   el.classList.remove('hide');
   const [k,t,done]=TUT[tut];
-  $('tutk').textContent=k;$('tutt').textContent=t;$('tuts').textContent=`Tutorial ${tut+1} of ${TUT.length} · press Enter to skip`;
+  $('tutk').textContent=k;$('tutt').textContent=t;$('tuts').textContent=`Tutorial ${tut+1} of ${TUT.length} · Enter to skip (or Esc, then Skip tutorial)`;
   if(tutT>0){tutT-=dt;if(tutT<=0){el.classList.remove('ok');tut++;if(tut>=TUT.length){feedMsg('Tutorial done. Go splat someone!')}}}
   else if(!me.down&&done()){tutT=.6;el.classList.add('ok');snd('hit')}
 }
 
 // ---------- camera ----------
 function updateCam(dt){
-  const target=(scoping&&!me.down&&me.reloadT<=0&&me.slideT<=0&&me.vaultT<=0)?1:0;scopeAmt+=(target-scopeAmt)*Math.min(1,dt*12);
+  const target=(scoping&&gunId!==4&&!me.down&&me.reloadT<=0&&me.slideT<=0&&me.vaultT<=0)?1:0;scopeAmt+=(target-scopeAmt)*Math.min(1,dt*12);
   const hs=hspeed(),sprintK=Math.max(0,Math.min(1,(hs-7)/3));
   const fov=75/(1+(GUNS[gunId].zoom-1)*scopeAmt)+8*sprintK*(1-scopeAmt);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
   if(me.ground&&me.slideT<=0){bobT+=hs*dt*1.7;const st=Math.floor(bobT/Math.PI);if(st!==lastStep&&hs>2){lastStep=st;snd('step',Math.min(1,hs/7))}}
@@ -816,7 +873,7 @@ function loop(now){
   updateMe(dt);if(isHost)hostUpdate(dt);else allPoses[myId]=pose();
   updateViews(dt);updateCam(dt);updateBalls(dt);updateGrens(dt);
   netT+=dt;if(netT>=.05){netT=0;netTick()}
-  hud(dt);tutorial(dt);sky.position.copy(camera.position);renderer.render(scene,camera);
+  hud(dt);tutorial(dt);syncMini(netG.mini,dt);sky.position.copy(camera.position);renderer.render(scene,camera);
 }
 requestAnimationFrame(loop);
 })();
