@@ -418,6 +418,14 @@ function collide(p,r,h,vel,ign=-1){
   }
   return ground;
 }
+// first time (0..1) the segment a->b enters an upright cylinder at base c (radius r, height h), or -1
+function segCyl(a,b,c,r,h){
+  const dx=b.x-a.x,dz=b.z-a.z,fx=a.x-c.x,fz=a.z-c.z,A=dx*dx+dz*dz,C=fx*fx+fz*fz-r*r;let t0,t1;
+  if(A<1e-9){if(C>0)return -1;t0=0;t1=1}else{const B=2*(fx*dx+fz*dz),D=B*B-4*A*C;if(D<0)return -1;const q=Math.sqrt(D);t0=(-B-q)/(2*A);t1=(-B+q)/(2*A)}
+  t0=Math.max(t0,0);t1=Math.min(t1,1);if(t0>t1)return -1;
+  const y0=a.y-c.y,dy=b.y-a.y;if(Math.abs(dy)<1e-9)return y0>=0&&y0<=h?t0:-1;
+  let u0=-y0/dy,u1=(h-y0)/dy;if(u0>u1){const q=u0;u0=u1;u1=q}
+  const lo=Math.max(t0,u0);return lo<=Math.min(t1,u1)?lo:-1}
 const cylHit=(p,b,r,h)=>p.y>=b.y&&p.y<=b.y+h&&(p.x-b.x)**2+(p.z-b.z)**2<r*r;
 
 // ---------- audio ----------
@@ -759,7 +767,7 @@ $('aGuest').onclick=()=>{$('auth').classList.add('hide');$('main').classList.rem
 (async()=>{let tok=null;try{tok=localStorage.getItem('ss_tok')}catch(e){}
   renderAcct();
   if(!tok){$('main').classList.add('hide');$('auth').classList.remove('hide');return}
-  try{acct={token:tok};setProfile(await api('ss_me',{p_token:tok}))}catch(e){acct=null;renderAcct();$('main').classList.add('hide');$('auth').classList.remove('hide');$('astatus').textContent=/reach/.test(e.message)?e.message:''}})();
+  try{acct={token:tok};setProfile(await api('ss_me',{p_token:tok}))}catch(e){acct=null;if(/Not logged in/.test(e.message))try{localStorage.removeItem('ss_tok')}catch(_){}renderAcct();$('main').classList.add('hide');$('auth').classList.remove('hide');$('astatus').textContent=/reach/.test(e.message)?e.message:''}})();
 // earning xp in game
 let pend={xp:0,st:{}},repT=20,minAcc=0,xpgA=0,xpgN=0,lastNade=0,lastWave=0,winSeen=false;
 function earn(xp,stat,n=1){if(!acct||!started)return;pend.xp+=xp;if(stat)pend.st[stat]=(pend.st[stat]||0)+n;if(xp>0){xpgN=(xpgA>0?xpgN:0)+xp;xpgA=1.6;$('xpg').textContent='+'+xpgN+' XP'}}
@@ -902,25 +910,27 @@ function updateBalls(dt){
   for(let i=balls.length-1;i>=0;i--){
     const b=balls[i];b.life-=dt;prev.copy(b.p);b.v.y-=4*dt;b.p.addScaledVector(b.v,dt);
     let done=b.life<=0;
-    for(let s=1;s<=4&&!done;s++){
-      sp4.lerpVectors(prev,b.p,s/4);
-      if(b.owner!=='bot'){for(const v of botViews.values())if(cylHit(sp4,v.g.position,.5,1.95)){done=true;burst(sp4,b.c,6);
-          if(b.owner==='me'){v.pop=1;const g=GUNS[b.gid],head=sp4.y-v.g.position.y>1.55,dm=Math.round(g.dmg*(head?g.hs:1));reportHit(v.id,dm);markHit(sp4,dm,head)}break}
-        if(!done&&mode!=='coop'){
-          for(const [id,v] of remotes){
-            if(v.p.d||id===b.from)continue;
-            const shooterTeam=b.owner==='me'?myTeam:b.tm;
-            if(mode==='team'&&v.p.tm===shooterTeam)continue;
-            if(cylHit(sp4,v.g.position,.45,1.85)){done=true;burst(sp4,b.c,6);if(b.owner==='me'){const g=GUNS[b.gid],head=sp4.y-v.g.position.y>1.55,dm=Math.round(g.dmg*(head?g.hs:1));sendHit(id,dm);markHit(sp4,dm,head)}break}
-          }
-          if(!done&&b.owner==='other'&&!me.down&&!(mode==='team'&&b.tm===myTeam)&&cylHit(sp4,me.pos,.45,me.eye+.2)){done=true;burst(sp4,b.c,6)}
-        }}
-      else{
-        if(!me.down&&cylHit(sp4,me.pos,.45,me.eye+.2)){done=true;hurt(15,null,null,[b.o.x,b.o.z]);burst(sp4,b.c,6);break}
-        for(const v of remotes.values())if(!v.p.d&&cylHit(sp4,v.g.position,.45,1.8)){done=true;burst(sp4,b.c,6);break}
+    if(!done){
+      // exact swept test along this frame's whole path, so fast paint can't skip through anyone at low fps
+      const wh=castWorld(prev,b.p),segL=prev.distanceTo(b.p)||1e-6;let best=wh?prev.distanceTo(wh.p)/segL:2,hk=null,hr=null;
+      const test=(base,r,h,k,ref)=>{const t=segCyl(prev,b.p,base,r,h);if(t>=0&&t<best){best=t;hk=k;hr=ref}};
+      if(b.owner!=='bot'){
+        for(const v of botViews.values())test(v.g.position,.5,1.95,'bot',v);
+        if(mode!=='coop'){
+          const st=b.owner==='me'?myTeam:b.tm;
+          for(const [id,v] of remotes){if(v.p.d||id===b.from||(mode==='team'&&v.p.tm===st))continue;test(v.g.position,.45,1.85,'rem',[id,v])}
+          if(b.owner==='other'&&!me.down&&!(mode==='team'&&b.tm===myTeam))test(me.pos,.45,me.eye+.2,'me',null);
+        }
+      }else{
+        if(!me.down)test(me.pos,.45,me.eye+.2,'botme',null);
+        for(const v of remotes.values())if(!v.p.d)test(v.g.position,.45,1.8,'x',null);
       }
+      if(hk){sp4.lerpVectors(prev,b.p,best);done=true;burst(sp4,b.c,6);
+        if(b.owner==='me'&&(hk==='bot'||hk==='rem')){const v=hk==='bot'?hr:hr[1],g=GUNS[b.gid],head=sp4.y-v.g.position.y>1.55,dm=Math.round(g.dmg*(head?g.hs:1));
+          if(hk==='bot'){v.pop=1;reportHit(v.id,dm)}else sendHit(hr[0],dm);markHit(sp4,dm,head)}
+        else if(hk==='botme')hurt(15,null,null,[b.o.x,b.o.z]);
+      }else if(wh){splat(wh.p,wh.n,b.c);snd('splat',distVol(wh.p)*(b.owner==='me'?1:.6));done=true}
     }
-    if(!done){const h=castWorld(prev,b.p);if(h){splat(h.p,h.n,b.c);snd('splat',distVol(h.p)*(b.owner==='me'?1:.6));done=true}}
     if(done){scene.remove(b.m);balls.splice(i,1)}
   }
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.v.y-=18*dt;p.m.position.addScaledVector(p.v,dt);if(p.life<=0){scene.remove(p.m);parts.splice(i,1)}}
