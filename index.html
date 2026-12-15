@@ -217,7 +217,7 @@ kbd{background:#2b3556;border-radius:5px;padding:1px 6px;font:600 12px Rubik}
 <div class="tb" id="tFire">FIRE</div><div class="tb" id="tAim">AIM</div><div class="tb" id="tJump">JUMP</div><div class="tb" id="tSlide">SLIDE</div>
 <div class="tb" id="tReload">RELOAD</div><div class="tb" id="tGren">NADE</div><div class="tb" id="tGun">GUN</div><div class="tb" id="tPause">II</div></div>
 <div id="rotate">Turn your phone sideways to play</div>
-<div id="pause" class="hide"><div>Click to play<small id="psub">Esc releases the mouse</small><button class="b" id="pSkip" style="margin-top:16px;width:auto;padding:12px 22px">Skip tutorial</button></div></div>
+<div id="pause" class="hide"><div>Click to play<small id="psub">Esc releases the mouse</small><button class="b" id="pSkip" style="margin-top:16px;width:auto;padding:12px 22px">Skip tutorial</button><br><button class="b ghost" id="pLobby" style="margin-top:12px;width:auto;padding:12px 22px">Return to lobby</button></div></div>
 
 <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -648,6 +648,16 @@ $('pause').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();tr
 let tutOn=true;try{tutOn=localStorage.getItem('ss_tut')!=='0'}catch(e){}
 $('bTut').textContent='Tutorial: '+(tutOn?'On':'Off');
 $('bTut').onclick=()=>{tutOn=!tutOn;$('bTut').textContent='Tutorial: '+(tutOn?'On':'Off');try{localStorage.setItem('ss_tut',tutOn?'1':'0')}catch(e){}};
+async function leaveToLobby(forced){
+  if(leaveToLobby.busy)return;
+  if(!forced&&isHost&&Object.keys(players).length&&!confirm('You are hosting. Leaving ends the room for your friends. Leave anyway?'))return;
+  leaveToLobby.busy=true;$('pLobby').textContent='Saving and leaving…';
+  try{await Promise.race([flush(),new Promise(r=>setTimeout(r,2500))])}catch(_){}
+  try{if(peer)peer.destroy()}catch(_){}
+  try{sessionStorage.setItem('ss_back','1')}catch(_){}
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}
+  location.reload()}
+$('pLobby').onclick=e=>{e.stopPropagation();leaveToLobby(false)};
 $('pSkip').onclick=e=>{e.stopPropagation();tut=TUT.length;$('tut').classList.add('hide');$('pSkip').style.display='none';$('pause').onclick()};
 {let d='';for(const k of [-24,-18,-12,-6,6,12,18,24])d+=`<circle cx="${k}" cy="0" r="1.1"/><circle cx="0" cy="${k}" r="1.1"/>`;
  $('ret').innerHTML=`<g stroke="#000" fill="none"><path d="M-100 0H-30M30 0H100M0 30V100M0 -100V-30" stroke-width="3.5"/><path d="M-30 0H30M0 -30V30" stroke-width=".6"/><circle r="97" stroke="rgba(0,0,0,.7)" stroke-width="6"/></g><g fill="#000">${d}</g><circle r="1.4" fill="#ff2a2a"/>`}
@@ -766,7 +776,8 @@ $('aPass').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth('ss_login')}
 $('aGuest').onclick=()=>{$('auth').classList.add('hide');$('main').classList.remove('hide');renderAcct()};
 (async()=>{let tok=null;try{tok=localStorage.getItem('ss_tok')}catch(e){}
   renderAcct();
-  if(!tok){$('main').classList.add('hide');$('auth').classList.remove('hide');return}
+  let back=false;try{back=sessionStorage.getItem('ss_back')==='1';sessionStorage.removeItem('ss_back')}catch(e){}
+  if(!tok){if(!back){$('main').classList.add('hide');$('auth').classList.remove('hide')}return}
   try{acct={token:tok};setProfile(await api('ss_me',{p_token:tok}))}catch(e){acct=null;if(/Not logged in/.test(e.message))try{localStorage.removeItem('ss_tok')}catch(_){}renderAcct();$('main').classList.add('hide');$('auth').classList.remove('hide');$('astatus').textContent=/reach/.test(e.message)?e.message:''}})();
 // earning xp in game
 let pend={xp:0,st:{}},repT=20,minAcc=0,xpgA=0,xpgN=0,lastNade=0,lastWave=0,winSeen=false;
@@ -984,7 +995,7 @@ function startJoin(code){
   peer.on('open',id=>{myId=id;hostConn=peer.connect(PREFIX+code,{reliable:true});
     hostConn.on('open',()=>{roomCode=code;begin();const t=myName+' joined';feedMsg(t);netFeed(t)});
     hostConn.on('data',onClientData);
-    hostConn.on('close',()=>{G.msg='Host left the game';netG.msg='Host left the game'});
+    hostConn.on('close',()=>{G.msg='Host left the game';netG.msg='Host left the game. Back to the lobby…';feedMsg('The host left. Returning to the lobby…');setTimeout(()=>leaveToLobby(true),3500)});
   });
   peer.on('error',e=>lstatus(e.type==='peer-unavailable'?'Room '+code+' not found':'Network error: '+e.type));
 }
