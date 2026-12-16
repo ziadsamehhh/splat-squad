@@ -32,6 +32,16 @@ button.md.on{background:#fff;color:#0c1122}
 .keys{margin-top:14px;font-size:13px;opacity:.75;line-height:1.7}
 kbd{background:#2b3556;border-radius:5px;padding:1px 6px;font:600 12px Rubik}
 #hud{position:fixed;inset:0;pointer-events:none}
+#death{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(140,0,20,.12),rgba(50,0,8,.8));z-index:4}
+#death.on{opacity:1}#death .dw{text-align:center}
+#death b{display:block;font:clamp(44px,10vw,104px) Bungee,Rubik,sans-serif;color:#ff3b30;text-shadow:0 5px 0 #3a0008,0 0 44px rgba(255,59,48,.65);letter-spacing:2px}
+#death.on b{animation:dpop .7s cubic-bezier(.2,1.6,.4,1)}#death small{display:block;font:800 clamp(16px,2.4vw,22px) Rubik,sans-serif;color:#fff;margin-top:6px;text-shadow:0 2px 6px #000}
+@keyframes dpop{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+#spec{position:absolute;left:50%;bottom:24%;z-index:3;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(10,16,32,.82);padding:10px 12px;border-radius:16px;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.4);min-width:290px;justify-content:space-between}
+#spec button{width:44px;height:44px;border-radius:12px;border:0;background:#2b3556;color:#fff;font:800 18px Rubik,sans-serif;cursor:pointer}
+#spec .si{text-align:center;flex:1}#spec small{display:block;font:800 11px Rubik,sans-serif;letter-spacing:2px;color:#ffcc00}
+#spec #specN{display:block;font:20px Bungee,Rubik,sans-serif;margin:2px 0}#spec span{font-size:12px;opacity:.8}
+#specTop{position:absolute;left:50%;top:84px;transform:translateX(-50%);font:800 18px Rubik,sans-serif;text-shadow:0 2px 6px #000;text-align:center}
 #cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
 #cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #cross::before{left:10px;top:0;width:2px;height:22px}
@@ -216,6 +226,7 @@ button.mp{font-size:13px;padding:8px 6px}button.mp.on{background:#fff;color:#0c1
   <div class="side" id="dSidePanel"><h3>Daily tasks</h3><div id="dSide"></div></div>
 </div>
 
+<div id="death"><div class="dw"><b id="deathT">SPLATTED</b><small id="deathS"></small></div></div>
 <div id="hud" class="hide">
   <div id="adsv"></div>
   <div id="scope"><svg id="ret" viewBox="-100 -100 200 200"></svg></div>
@@ -225,6 +236,8 @@ button.mp{font-size:13px;padding:8px 6px}button.mp.on{background:#fff;color:#0c1
   <div id="hitm"><i></i><i></i><i></i><i></i></div>
   <div id="dmgdir"></div>
   <div id="pop"></div>
+  <div id="specTop" class="hide"></div>
+  <div id="spec" class="hide"><button id="specPrev">&#9664;</button><div class="si"><small>SPECTATING</small><b id="specN"></b><span id="specS"></span></div><button id="specNext">&#9654;</button></div>
   <div id="xpg"></div>
   <div id="dnums"></div>
   <div id="feed"></div>
@@ -988,7 +1001,7 @@ function avatar(color,bot,gid=0,seed=0){
 function setAvatarGun(g,gid,sk,at){const u=g.userData;if(u.gunM)u.aim.remove(u.gunM);const m=buildGun(gid,u.color,sk,at);m.rotation.y=Math.PI;m.scale.setScalar(1.25);m.position.set(.1,-.1,.34);u.aim.add(m);u.gunM=m;u.gid=gid;u.sk=sk||'default';u.at=at||''}
 
 // ---------- player ----------
-const me={pos:new V3(),vel:new V3(),yaw:0,pitch:0,hp:MAXHP,down:false,ground:false,slideT:0,crouch:false,eye:1.6,ammos:GUNS.map(g=>g.mag),grens:3,throwT:0,streak:0,vaultT:0,vaultTop:-1,switchT:0,reloadT:0,fireCd:0,kills:0,reviveT:0,hurtT:9,jl:false};
+const me={dead:false,bleed:60,beingRev:false,respT:0,pos:new V3(),vel:new V3(),yaw:0,pitch:0,hp:MAXHP,down:false,ground:false,slideT:0,crouch:false,eye:1.6,ammos:GUNS.map(g=>g.mag),grens:3,throwT:0,streak:0,vaultT:0,vaultTop:-1,switchT:0,reloadT:0,fireCd:0,kills:0,reviveT:0,hurtT:9,jl:false};
 const keys={};let firing=false,scoping=false,locked=false,started=false,scopeAmt=0,recoil=0,bobT=0,painA=0,hitA=0;
 function spawnPoint(){
   if(mode==='coop')return[Math.random()*6-3,Math.random()*6-3];
@@ -998,8 +1011,8 @@ function spawnPoint(){
   }
   return[0,0];
 }
-function respawn(){const[sx,sz]=spawnPoint();me.pos.set(sx,0,sz);me.yaw=mode==='team'?(myTeam?Math.PI:0):Math.random()*6.28;me.pitch=0;me.vel.set(0,0,0);me.hp=MAXHP;me.down=false;if(gunId===4&&gun)setGun(me.prevGun||0,true);me.ammos=GUNS.map(g=>g.mag);me.grens=3;me.reloadT=0;me.streak=0}
-function heal(){if(me.down){me.down=false;feedMsg(myName+' is back up')}me.hp=MAXHP;me.grens=3}
+function respawn(){const[sx,sz]=spawnPoint();me.pos.set(sx,0,sz);me.yaw=mode==='team'?(myTeam?Math.PI:0):Math.random()*6.28;me.pitch=0;me.vel.set(0,0,0);me.hp=MAXHP;me.down=false;me.dead=false;me.bleed=60;deadT=0;$('death').classList.remove('on');if(gunId===4&&gun)setGun(me.prevGun||0,true);me.ammos=GUNS.map(g=>g.mag);me.grens=3;me.reloadT=0;me.streak=0}
+function heal(){if(me.dead){respawn();feedMsg(myName+' is back in')}else if(me.down){me.down=false;me.bleed=60;feedMsg(myName+' is back up')}me.hp=MAXHP;me.grens=3}
 
 // view model gun (rebuilt when you switch)
 const gunRig=new THREE.Group();camera.add(gunRig);gunRig.visible=false;
@@ -1038,13 +1051,13 @@ function setGun(i,quiet){
   try{localStorage.setItem('ss_gun',i)}catch(e){}
 }
 
-addEventListener('keydown',e=>{if(!started||document.activeElement.tagName==='INPUT')return;if(e.code==='Enter'&&tut<TUT.length){tut=TUT.length;$('tut').classList.add('hide')}if(['Space','KeyC'].includes(e.code))e.preventDefault();
+addEventListener('keydown',e=>{if(!started||document.activeElement.tagName==='INPUT')return;if(spectating()&&!e.repeat&&['KeyE','ArrowRight','Space','KeyQ','ArrowLeft'].includes(e.code)){e.preventDefault();specNext(e.code==='KeyQ'||e.code==='ArrowLeft'?-1:1);return}if(e.code==='Enter'&&tut<TUT.length){tut=TUT.length;$('tut').classList.add('hide')}if(['Space','KeyC'].includes(e.code))e.preventDefault();
   if(!keys[e.code]){if(e.code==='KeyC')trySlide();if(e.code==='KeyR')reload();if(e.code==='KeyG')throwGren();
     if(/^Digit[1-4]$/.test(e.code)&&!me.down&&gunId!==4){const i=+e.code[5]-1;if(i!==gunId)setGun(i)}}
   keys[e.code]=true});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=scoping=false});
-addEventListener('mousedown',e=>{if(!locked)return;if(e.button===0){firing=true;clickQ=true}if(e.button===2)scoping=true});
+addEventListener('mousedown',e=>{if(!locked)return;if(spectating()){specNext(e.button===2?-1:1);return}if(e.button===0){firing=true;clickQ=true}if(e.button===2)scoping=true});
 addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(e.button===2)scoping=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(!locked)return;const s=.0022*camera.fov/75;tutLook+=Math.abs(e.movementX)+Math.abs(e.movementY);me.yaw-=e.movementX*s;me.pitch=Math.max(-1.5,Math.min(1.5,me.pitch-e.movementY*s))});
@@ -1265,8 +1278,8 @@ let dirA=0,dirAng=0,popA=0;
 function hurt(d,by,bn,src){if(me.down)return;me.hp-=d;me.hurtT=0;painA=Math.min(1,painA+.45);snd('hurt');
   if(src){const dx=src[0]-me.pos.x,dz=src[1]-me.pos.z,f=dx*-Math.sin(me.yaw)+dz*-Math.cos(me.yaw),r=dx*Math.cos(me.yaw)+dz*-Math.sin(me.yaw);dirAng=Math.atan2(r,f);dirA=1}
   if(me.hp<=0){me.hp=0;me.down=true;me.reviveT=0;me.slideT=0;me.streak=0;snd('down');
-    if(mode==='coop'){const t=myName+' got splatted!';feedMsg(t);netFeed(t)}
-    else{me.respT=3;netKill((bn||'Someone')+' splatted '+myName,by)}}}
+    if(mode==='coop'){me.bleed=60;const t=myName+' is down! Revive them within 60s';feedMsg(t);netFeed(t)}
+    else{me.respT=8;specId=null;showDeath('SPLATTED',bn?'by '+bn:'');netKill((bn||'Someone')+' splatted '+myName,by)}}}
 function markHit(p,dmg,head){if(head)earn(5,'heads');hitA=1;$('hitm').className=head?'head':'';dmgNum(p,dmg,head);snd(head?'head':'hit')}
 function killConfirm(){earn(mode==='coop'?15:40,'kills');if(mode==='coop')earn(0,'botkills');if(performance.now()-lastNade<2500)earn(10,'nadekills');me.kills++;me.streak=(me.streak||0)+1;hitA=1.4;$('hitm').className='kill';snd('kill');
   const s=me.streak;$('pop').textContent=s>=5?'Paint machine!':s===4?'Quad splat!':s===3?'Triple splat!':s===2?'Double splat!':'Splat!';popA=1}
@@ -1276,10 +1289,12 @@ function dmgNum(p,n,h){const el=document.createElement('div');el.className='dn'+
 function updateMe(dt){
   const hs=hspeed();
   if(me.down&&mode!=='coop'){me.vel.x*=.8;me.vel.z*=.8;me.respT-=dt;if(me.respT<=0)respawn()}
+  else if(me.dead){me.vel.x*=.8;me.vel.z*=.8}
   else if(me.down){
     me.vel.x*=.8;me.vel.z*=.8;
     let near=false;for(const id in allPoses){const p=allPoses[id];if(id===myId||p.d)continue;if(Math.hypot(p.x-me.pos.x,p.z-me.pos.z)<2.4)near=true}
-    me.reviveT=near?me.reviveT+dt:Math.max(0,me.reviveT-dt*.5);
+    me.reviveT=near?me.reviveT+dt:Math.max(0,me.reviveT-dt*.5);me.beingRev=near;
+    if(!near){me.bleed-=dt;if(me.bleed<=0){me.bleed=0;me.dead=true;me.reviveT=0;specId=null;showDeath('BLED OUT','No one revived you in time');const t=myName+' bled out';feedMsg(t);netFeed(t)}}
     if(me.reviveT>=2.5){me.down=false;me.hp=MAXHP/2;me.reviveT=0;const t=myName+' was revived!';feedMsg(t);netFeed(t)}
   }else{
     const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);let wx=0,wz=0;
@@ -1334,7 +1349,7 @@ function syncRemotes(pl){
   for(const id in pl){if(id===myId)continue;const p=pl[id];let v=remotes.get(id);
     if(v&&v.c!==p.c){scene.remove(v.g);remotes.delete(id);v=null}
     if(!v){const g=avatar(PAL[p.c]||PAL[0],false,p.g||0,id.charCodeAt(id.length-1)),tg=tag(p.n,PALCSS[p.c]||'#fff',p.lv);g.add(tg);g.position.set(p.x,p.y,p.z);v={g,tg,c:p.c,lv:p.lv,t:new V3(p.x,p.y,p.z)};remotes.set(id,v)}
-    v.t.set(p.x,p.y,p.z);v.p=p;if(v.g.userData.gid!==(p.g||0)||v.g.userData.sk!==(p.sk||'default')||v.g.userData.at!==(p.at||''))setAvatarGun(v.g,p.g||0,p.sk,p.at);
+    v.t.set(p.x,p.y,p.z);v.p=p;v.g.visible=!p.dd;if(v.g.userData.gid!==(p.g||0)||v.g.userData.sk!==(p.sk||'default')||v.g.userData.at!==(p.at||''))setAvatarGun(v.g,p.g||0,p.sk,p.at);
     if(v.lv!==p.lv){v.lv=p.lv;v.g.remove(v.tg);v.tg=tag(p.n,PALCSS[p.c]||'#fff',p.lv);v.g.add(v.tg)}}
   for(const [id,v] of remotes)if(!pl[id]){scene.remove(v.g);remotes.delete(id)}
 }
@@ -1398,7 +1413,7 @@ let peer=null,isHost=false,conns=[],hostConn=null,myId='me',roomCode='';
 const players={};// host only: id -> pose
 const G={wave:0,inter:20,over:0,msg:'',mini:null,miniT:90,nextMini:3+(Math.random()<.5?1:0)};let netG={wave:0,left:0,msg:''};
 let bots=[],botSeq=1;
-const pose=()=>({t:'p',n:myName,c:myColor,tm:myTeam,x:+me.pos.x.toFixed(2),y:+me.pos.y.toFixed(2),z:+me.pos.z.toFixed(2),yaw:+me.yaw.toFixed(2),e:+me.eye.toFixed(2),pt:+me.pitch.toFixed(2),g:gunId,sk:gunId<4?skinFor(gunId):'default',at:gunId<4?attStr(gunId):'',lv:acct?acct.level:0,d:me.down,hp:Math.round(me.hp),k:me.kills});
+const pose=()=>({t:'p',n:myName,c:myColor,tm:myTeam,x:+me.pos.x.toFixed(2),y:+me.pos.y.toFixed(2),z:+me.pos.z.toFixed(2),yaw:+me.yaw.toFixed(2),e:+me.eye.toFixed(2),pt:+me.pitch.toFixed(2),g:gunId,sk:gunId<4?skinFor(gunId):'default',at:gunId<4?attStr(gunId):'',lv:acct?acct.level:0,d:me.down,dd:me.dead?1:0,bl:me.down&&!me.dead&&mode==='coop'?Math.ceil(me.bleed):0,hp:Math.round(me.hp),k:me.kills});
 function broadcast(m,except){for(const c of conns)if(c.open&&c!==except)try{c.send(m)}catch(e){}}
 function sendTo(id,m){const c=conns.find(x=>x.peer===id);if(c&&c.open)try{c.send(m)}catch(e){}}
 function sendHit(id,dmg){const m={t:'phit',to:id,by:myId,bn:myName,dmg,s:[+me.pos.x.toFixed(1),+me.pos.z.toFixed(1)]};if(isHost)sendTo(id,m);else if(hostConn&&hostConn.open)hostConn.send(m)}
@@ -1558,13 +1573,15 @@ function hud(dt){
   $('adsv').style.opacity=GUNS[gunId].scope?0:scopeAmt*.85;mmT-=dt;if(mmT<=0){mmT=.08;drawMM()}
   const scoped=GUNS[gunId].scope&&scopeAmt>.85;$('scope').style.opacity=scoped?1:0;$('cross').style.opacity=scopeAmt>.5||me.down?0:1;
   let h='';
-  if(me.down&&mode!=='coop')h=`You got splatted! Respawning in ${Math.max(1,Math.ceil(me.respT||0))}…`;
-  else if(me.down)h=`You're splatted! A teammate must stand next to you.<div id="revbar"><div id="rev" style="width:${me.reviveT/2.5*100}%"></div></div>`;
-  else{if(mode==='coop')for(const id in allPoses){if(id===myId)continue;const p=allPoses[id];if(p.d&&Math.hypot(p.x-me.pos.x,p.z-me.pos.z)<2.4){h='Reviving '+p.n+'… stay close';break}}
+  if(me.down&&mode!=='coop')h='';
+  else if(me.dead)h='';
+  else if(me.down)h=`You're down! ${me.beingRev?'<span style="color:#22c55e">Being revived, timer paused</span>':'Bleeding out in <span style="color:#ff3b30">'+Math.ceil(me.bleed)+'s</span>'}<br><small style="opacity:.8">A teammate must stand next to you</small><div id="revbar"><div id="rev" style="width:${me.reviveT/2.5*100}%"></div></div>`;
+  else{if(mode==='coop')for(const id in allPoses){if(id===myId)continue;const p=allPoses[id];if(p.d&&!p.dd&&Math.hypot(p.x-me.pos.x,p.z-me.pos.z)<2.4){h='Reviving '+p.n+'… stay close';break}}
     if(!h&&me.ammos[gunId]===0&&me.reloadT<=0)h=TOUCH?'Tap RELOAD':'Press R to reload'}
   if($('hint').dataset.h!==h){$('hint').innerHTML=h;$('hint').dataset.h=h}else if(me.down&&$('rev'))$('rev').style.width=(me.reviveT/2.5*100)+'%';
+  specHud();
   teamT-=dt;if(teamT<=0){teamT=.25;
-    const rows=Object.entries(allPoses).map(([id,p])=>{const n=String(p.n).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');return `<div><i style="background:${PALCSS[p.c]||'#fff'}"></i><b>${p.lv?'<small style="color:#ffcc00">'+p.lv+'</small> ':''}${n}${id===myId?' (you)':''}</b><span>${p.d?'<span style="color:#ff3b30">DOWN</span>':p.hp+' hp'} · ${p.k}</span></div>`});
+    const rows=Object.entries(allPoses).map(([id,p])=>{const n=String(p.n).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');return `<div><i style="background:${PALCSS[p.c]||'#fff'}"></i><b>${p.lv?'<small style="color:#ffcc00">'+p.lv+'</small> ':''}${n}${id===myId?' (you)':''}</b><span>${p.dd?'<span style="color:#888">OUT</span>':p.d?'<span style="color:#ff3b30">DOWN'+(p.bl?' '+p.bl+'s':'')+'</span>':p.hp+' hp'} · ${p.k}</span></div>`});
     $('team').innerHTML='<div style="opacity:.7;font-size:12px">Squad · hp · splats</div>'+rows.join('')}
 }
 
@@ -1608,7 +1625,33 @@ function tutorial(dt){
 }
 
 // ---------- camera ----------
+// ---------- death screen + spectating ----------
+let deadT=0,specId=null;const spHead=new V3(),spWant=new V3();
+const outNow=()=>started&&(me.dead||(me.down&&mode!=='coop'));
+function specList(){const L=[];for(const [id,v] of remotes)if(v.p&&!v.p.d)L.push(id);return L}
+const spectating=()=>outNow()&&deadT>=2.4&&specList().length>0;
+function specNext(d){const L=specList();if(!L.length)return;const i=L.indexOf(specId);specId=L[((i<0?0:i+d)%L.length+L.length)%L.length];snd('tick')}
+function showDeath(t,sub){deadT=0;$('deathT').textContent=t;$('deathS').textContent=sub||'';const d=$('death');d.classList.remove('on');void d.offsetWidth;d.classList.add('on')}
+function deadCam(dt){deadT+=dt;gunRig.visible=false;scopeAmt=0;if(Math.abs(camera.fov-75)>.05){camera.fov=75;camera.updateProjectionMatrix()}
+  const L=specList();
+  if(deadT<2.4||!L.length){const k=Math.min(1,deadT/2.4),e=k*k*(3-2*k),a=deadT*.25+me.yaw;
+    camera.position.set(me.pos.x+Math.sin(a)*e*3,me.pos.y+1.2+e*4.5,me.pos.z+Math.cos(a)*e*3);camera.lookAt(me.pos.x,me.pos.y+.3,me.pos.z);return}
+  if(!L.includes(specId))specId=L[0];
+  const v=remotes.get(specId),p=v.p,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),rx=Math.cos(p.yaw),rz=-Math.sin(p.yaw);
+  spHead.set(v.g.position.x,v.g.position.y+(p.e||1.6)+.1,v.g.position.z);
+  spWant.set(spHead.x-fx*3.1+rx*.6,spHead.y+.45,spHead.z-fz*3.1+rz*.6);
+  const h=castWorld(spHead,spWant);if(h)spWant.copy(h.p).addScaledVector(tmp.subVectors(spHead,h.p).normalize(),.25);
+  const k=1-Math.exp(-dt*9);camera.position.lerp(spWant,k);
+  const pt=p.pt||0;camera.lookAt(spHead.x+fx*10*Math.cos(pt),spHead.y+Math.sin(pt)*10,spHead.z+fz*10*Math.cos(pt))}
+function specHud(){const out=outNow(),sp=spectating();
+  $('spec').classList.toggle('hide',!sp);$('death').classList.toggle('on',out&&deadT<2.4);
+  let top='';if(out&&deadT>=2.4){top=mode!=='coop'?`Respawning in ${Math.max(1,Math.ceil(me.respT||0))}…`:`You're out until the squad clears this wave`;if(!sp)top+='<br><small style="opacity:.75">No one to spectate</small>'}
+  $('specTop').classList.toggle('hide',!top);if($('specTop').dataset.h!==top){$('specTop').innerHTML=top;$('specTop').dataset.h=top}
+  if(sp){const v=remotes.get(specId);if(v&&v.p){const L=specList(),n=String(v.p.n);if($('specN').textContent!==n){$('specN').textContent=n;$('specN').style.color=PALCSS[v.p.c]||'#fff'}
+    const t=`${v.p.hp} hp · ${v.p.k} splats · ${L.indexOf(specId)+1}/${L.length}${TOUCH?'':' · Q/E or click to switch'}`;if($('specS').textContent!==t)$('specS').textContent=t}}}
+$('specPrev').onclick=e=>{e.stopPropagation();specNext(-1)};$('specNext').onclick=e=>{e.stopPropagation();specNext(1)};
 function updateCam(dt){
+  if(outNow()){deadCam(dt);return}
   const target=(scoping&&gunId!==4&&!me.down&&me.reloadT<=0&&me.slideT<=0&&me.vaultT<=0)?1:0;scopeAmt+=(target-scopeAmt)*Math.min(1,dt*12*(GUNS[gunId].adsSp||1));
   const hs=hspeed(),sprintK=Math.max(0,Math.min(1,(hs-7)/3));
   const fov=75/(1+(GUNS[gunId].zoom-1)*scopeAmt)+8*sprintK*(1-scopeAmt);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
