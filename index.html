@@ -295,17 +295,17 @@ function buildGun(id,accent,skin,att){
   const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),C=(r,l,s=12)=>new THREE.CylinderGeometry(r,r,l,s);
   const dark=0x1d2026,mid=0x3b414b,wood=0x7a4a26,blk=0x0d0d0d;
   const dot=c=>new THREE.MeshBasicMaterial({color:c});
-  let tip,sightY,pump=null,spin=null;
+  let tip,sightY,pump=null,spin=null,stockSight=[];
   if(id===0){// assault rifle
     M(B(.07,.1,.42),dark,0,0,0);M(B(.072,.025,.2),accent,0,.035,-.08);
     M(B(.066,.085,.24),mid,0,-.004,-.32);M(C(.017,.26),blk,0,.005,-.56,X);M(C(.026,.05),blk,0,.005,-.7,X);
     M(B(.05,.15,.065),dark,0,-.12,-.06,.22);M(B(.045,.12,.05),dark,0,-.1,.12,-.35);
     M(B(.05,.08,.22),dark,0,-.015,.3);M(B(.06,.11,.04),mid,0,-.025,.42);
-    M(B(.04,.015,.2),blk,0,.058,-.04);M(B(.03,.022,.05),dark,0,.07,-.01);
+    M(B(.04,.015,.2),blk,0,.058,-.04);const n0=g.children.length;M(B(.03,.022,.05),dark,0,.07,-.01);
     {const tube=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.07,20,1,true),new THREE.MeshStandardMaterial({color:dark,roughness:.4,metalness:.4,side:THREE.DoubleSide}));tube.rotation.x=X;tube.position.set(0,.092,-.012);g.add(tube)}
     M(new THREE.CircleGeometry(.025,24),0,0,.092,-.03,0,new THREE.MeshBasicMaterial({color:0x9fe0ff,transparent:true,opacity:.13,depthWrite:false}));
     M(new THREE.RingGeometry(.0085,.0105,28),0,0,.092,-.047,0,dot(0xff3a3a));
-    M(new THREE.CircleGeometry(.0028,12),0,0,.092,-.048,0,dot(0xff2020));
+    M(new THREE.CircleGeometry(.0028,12),0,0,.092,-.048,0,dot(0xff2020));stockSight=g.children.slice(n0);
     sightY=.092;tip=new V3(0,.005,-.74);
   }else if(id===1){// pump shotgun
     M(B(.07,.09,.3),dark,0,0,0);M(B(.072,.02,.12),accent,0,.03,0);
@@ -352,10 +352,11 @@ function buildGun(id,accent,skin,att){
     if(amg==='fast'){M(B(.034,.09,.05),dark,0,ty-.125,mz);M(B(.036,.03,.02),accent,0,ty-.16,mz+.03)}
     if(amg==='drum'){M(C(.065,.05,18),dark,0,ty-.17,mz).rotation.z=X;M(C(.03,.052,10),accent,0,ty-.17,mz).rotation.z=X}
     const oz=-.02,hm=0x22262c;
+    if(ao==='holo'||ao==='acog')for(const m of stockSight)g.remove(m);
     if(ao==='holo'){M(B(.004,.05,.006),hm,-.027,sightY,oz);M(B(.004,.05,.006),hm,.027,sightY,oz);M(B(.058,.005,.006),hm,0,sightY+.025,oz);M(B(.058,.012,.05),hm,0,sightY-.031,oz+.02);
       M(new THREE.RingGeometry(.006,.0085,20),0,0,sightY,oz-.001,0,dot(0x40ff90));M(new THREE.CircleGeometry(.0018,8),0,0,sightY,oz-.002,0,dot(0x40ff90))}
     if(ao==='acog'){const t=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.13,18,1,true),new THREE.MeshStandardMaterial({color:0x1a1c20,roughness:.4,metalness:.5,side:THREE.DoubleSide}));t.rotation.x=X;t.position.set(0,sightY,oz);g.add(t);
-      M(C(.026,.012,18),accent,0,sightY,oz-.06,X);M(B(.02,.03,.06),blk,0,sightY-.036,oz);M(new THREE.RingGeometry(0,.0024,3),0,0,sightY,oz-.05,0,dot(0xff3030))}
+      M(new THREE.RingGeometry(.02,.028,24),0,0,sightY,oz-.066,0,new THREE.MeshStandardMaterial({color:accent,side:THREE.DoubleSide}));M(new THREE.RingGeometry(.02,.027,24),0,0,sightY,oz+.066,0,new THREE.MeshStandardMaterial({color:0x1a1c20,side:THREE.DoubleSide}));M(B(.02,.02,.06),blk,0,sightY-.033,oz);M(new THREE.CircleGeometry(.021,24),0,0,sightY,oz-.06,0,new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.08,depthWrite:false}));{const r=M(new THREE.RingGeometry(0,.0026,3),0,0,sightY-.0012,oz-.03,0,dot(0xff3030));r.rotation.z=Math.PI/2}M(B(.0008,.01,.0005),0,0,sightY-.0085,oz-.03,0,dot(0xff3030))}
   }
   g.userData={tip,sightY,pump,spin};return g;
 }
