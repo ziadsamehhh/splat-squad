@@ -37,6 +37,7 @@ kbd{background:#2b3556;border-radius:5px;padding:1px 6px;font:600 12px Rubik}
 #death b{display:block;font:clamp(44px,10vw,104px) Bungee,Rubik,sans-serif;color:#ff3b30;text-shadow:0 5px 0 #3a0008,0 0 44px rgba(255,59,48,.65);letter-spacing:2px}
 #death.on b{animation:dpop .7s cubic-bezier(.2,1.6,.4,1)}#death small{display:block;font:800 clamp(16px,2.4vw,22px) Rubik,sans-serif;color:#fff;margin-top:6px;text-shadow:0 2px 6px #000}
 @keyframes dpop{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+.specm #ammobox,.specm #hpbox,.specm #ctl{opacity:0;transition:opacity .3s}
 #spec{position:absolute;left:50%;bottom:24%;z-index:3;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(10,16,32,.82);padding:10px 12px;border-radius:16px;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.4);min-width:290px;justify-content:space-between}
 #spec button{width:44px;height:44px;border-radius:12px;border:0;background:#2b3556;color:#fff;font:800 18px Rubik,sans-serif;cursor:pointer}
 #spec .si{text-align:center;flex:1}#spec small{display:block;font:800 11px Rubik,sans-serif;letter-spacing:2px;color:#ffcc00}
@@ -1413,7 +1414,7 @@ let peer=null,isHost=false,conns=[],hostConn=null,myId='me',roomCode='';
 const players={};// host only: id -> pose
 const G={wave:0,inter:20,over:0,msg:'',mini:null,miniT:90,nextMini:3+(Math.random()<.5?1:0)};let netG={wave:0,left:0,msg:''};
 let bots=[],botSeq=1;
-const pose=()=>({t:'p',n:myName,c:myColor,tm:myTeam,x:+me.pos.x.toFixed(2),y:+me.pos.y.toFixed(2),z:+me.pos.z.toFixed(2),yaw:+me.yaw.toFixed(2),e:+me.eye.toFixed(2),pt:+me.pitch.toFixed(2),g:gunId,sk:gunId<4?skinFor(gunId):'default',at:gunId<4?attStr(gunId):'',lv:acct?acct.level:0,d:me.down,dd:me.dead?1:0,bl:me.down&&!me.dead&&mode==='coop'?Math.ceil(me.bleed):0,hp:Math.round(me.hp),k:me.kills});
+const pose=()=>({t:'p',n:myName,c:myColor,tm:myTeam,x:+me.pos.x.toFixed(2),y:+me.pos.y.toFixed(2),z:+me.pos.z.toFixed(2),yaw:+me.yaw.toFixed(2),e:+me.eye.toFixed(2),pt:+me.pitch.toFixed(2),g:gunId,sk:gunId<4?skinFor(gunId):'default',at:gunId<4?attStr(gunId):'',lv:acct?acct.level:0,d:me.down,dd:me.dead?1:0,a:+scopeAmt.toFixed(2),bl:me.down&&!me.dead&&mode==='coop'?Math.ceil(me.bleed):0,hp:Math.round(me.hp),k:me.kills});
 function broadcast(m,except){for(const c of conns)if(c.open&&c!==except)try{c.send(m)}catch(e){}}
 function sendTo(id,m){const c=conns.find(x=>x.peer===id);if(c&&c.open)try{c.send(m)}catch(e){}}
 function sendHit(id,dmg){const m={t:'phit',to:id,by:myId,bn:myName,dmg,s:[+me.pos.x.toFixed(1),+me.pos.z.toFixed(1)]};if(isHost)sendTo(id,m);else if(hostConn&&hostConn.open)hostConn.send(m)}
@@ -1570,8 +1571,8 @@ function hud(dt){
   popA=Math.max(0,popA-dt*.8);$('pop').style.opacity=Math.min(1,popA*2);$('pop').style.transform=`translate(-50%,-50%) scale(${1+Math.max(0,popA-.85)*3})`;
   for(let i=dnums.length-1;i>=0;i--){const d=dnums[i];d.t+=dt;d.p.y+=dt*1.1;const s=d.p.clone().project(camera);if(d.t>.9||s.z>1){d.el.remove();dnums.splice(i,1);continue}d.el.style.left=((s.x+1)/2*innerWidth)+'px';d.el.style.top=((1-s.y)/2*innerHeight)+'px';d.el.style.opacity=1-Math.max(0,d.t-.45)/.45}
   $('pSkip').style.display=tut<TUT.length?'':'none';
-  $('adsv').style.opacity=GUNS[gunId].scope?0:scopeAmt*.85;mmT-=dt;if(mmT<=0){mmT=.08;drawMM()}
-  const scoped=GUNS[gunId].scope&&scopeAmt>.85;$('scope').style.opacity=scoped?1:0;$('cross').style.opacity=scopeAmt>.5||me.down?0:1;
+  if(!outNow())$('adsv').style.opacity=GUNS[gunId].scope?0:scopeAmt*.85;mmT-=dt;if(mmT<=0){mmT=.08;drawMM()}
+  const scoped=GUNS[gunId].scope&&scopeAmt>.85;if(!outNow())$('scope').style.opacity=scoped?1:0;$('cross').style.opacity=scopeAmt>.5||me.down?0:1;
   let h='';
   if(me.down&&mode!=='coop')h='';
   else if(me.dead)h='';
@@ -1632,26 +1633,42 @@ function specList(){const L=[];for(const [id,v] of remotes)if(v.p&&!v.p.d)L.push
 const spectating=()=>outNow()&&deadT>=2.4&&specList().length>0;
 function specNext(d){const L=specList();if(!L.length)return;const i=L.indexOf(specId);specId=L[((i<0?0:i+d)%L.length+L.length)%L.length];snd('tick')}
 function showDeath(t,sub){deadT=0;$('deathT').textContent=t;$('deathS').textContent=sub||'';const d=$('death');d.classList.remove('on');void d.offsetWidth;d.classList.add('on')}
-function deadCam(dt){deadT+=dt;gunRig.visible=false;scopeAmt=0;if(Math.abs(camera.fov-75)>.05){camera.fov=75;camera.updateProjectionMatrix()}
+function deadCam(dt){deadT+=dt;gunRig.visible=false;specRig.visible=false;scopeAmt=0;$('scope').style.opacity=0;if(Math.abs(camera.fov-75)>.05){camera.fov=75;camera.updateProjectionMatrix()}
   const L=specList();
   if(deadT<2.4||!L.length){const k=Math.min(1,deadT/2.4),e=k*k*(3-2*k),a=deadT*.25+me.yaw;
     camera.position.set(me.pos.x+Math.sin(a)*e*3,me.pos.y+1.2+e*4.5,me.pos.z+Math.cos(a)*e*3);camera.lookAt(me.pos.x,me.pos.y+.3,me.pos.z);return}
   if(!L.includes(specId))specId=L[0];
-  const v=remotes.get(specId),p=v.p,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),rx=Math.cos(p.yaw),rz=-Math.sin(p.yaw);
-  spHead.set(v.g.position.x,v.g.position.y+(p.e||1.6)+.1,v.g.position.z);
-  spWant.set(spHead.x-fx*3.1+rx*.6,spHead.y+.45,spHead.z-fz*3.1+rz*.6);
-  const h=castWorld(spHead,spWant);if(h)spWant.copy(h.p).addScaledVector(tmp.subVectors(spHead,h.p).normalize(),.25);
-  const k=1-Math.exp(-dt*9);camera.position.lerp(spWant,k);
-  const pt=p.pt||0;camera.lookAt(spHead.x+fx*10*Math.cos(pt),spHead.y+Math.sin(pt)*10,spHead.z+fz*10*Math.cos(pt))}
-function specHud(){const out=outNow(),sp=spectating();
+  const v=remotes.get(specId),p=v.p,G=GUNS[p.g||0]||GUNS[0];
+  // first person: their eyes, their aim, their gun
+  v.g.visible=false;
+  const fresh=specRig.userData.id!==specId;
+  if(fresh||specRig.userData.key!==[p.g,p.sk,p.at,p.c].join('|'))buildSpecGun(p);
+  if(fresh){spYaw=p.yaw;spPt=p.pt||0;spA=0}
+  let dy=p.yaw-spYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const k=1-Math.exp(-dt*16);spYaw+=dy*k;spPt+=((p.pt||0)-spPt)*k;spA+=((p.a||0)-spA)*Math.min(1,dt*12);
+  camera.position.set(v.g.position.x,v.g.position.y+(p.e||1.6),v.g.position.z);
+  camera.rotation.set(spPt,spYaw,p.d?.3:0);
+  const fov=75/(1+(G.zoom-1)*spA);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
+  const scoped=G.scope&&spA>.85;$('scope').style.opacity=scoped?1:0;$('adsv').style.opacity=G.scope?0:spA*.85;
+  const u=specRig.userData;specRig.visible=!scoped;
+  specRig.position.lerpVectors(u.hip,u.ads,spA);specRig.position.z+=(v.kick||0)*.06;specRig.rotation.x=(v.kick||0)*(.05+G.kick);
+  if(u.gun.userData.spin)u.gun.userData.spin.rotation.z+=dt*(v.kick>.1?40:0);
+}
+// a copy of the spectated player's gun and arms, held in front of the camera
+const specRig=new THREE.Group();camera.add(specRig);specRig.visible=false;let spYaw=0,spPt=0,spA=0;
+function buildSpecGun(p){const u=specRig.userData;if(u.gun)specRig.remove(u.gun);const gid=p.g||0,col=PAL[p.c]||PAL[0];
+  const g=buildGun(gid,col,gid<4?p.sk:null,gid<4?p.at:null);g.scale.setScalar(.75);g.traverse(m=>{m.castShadow=false});
+  const h=HANDS[gid],aR=makeArm(col),aL=makeArm(col);g.add(aR,aL);aimArm(aR,ta.set(h.r[0],h.r[1],h.r[2]),ER);aimArm(aL,ta.set(h.l[0],h.l[1],h.l[2]),tb.set(h.el[0],h.el[1],h.el[2]).clone());
+  specRig.add(g);u.gun=g;u.id=specId;u.key=[p.g,p.sk,p.at,p.c].join('|');u.hip=HIPS[gid];u.ads=new V3(0,-g.userData.sightY*.75,gid===3?-.34:-.52)}
+function specHud(){const out=outNow(),sp=spectating();$('hud').classList.toggle('specm',out);
   $('spec').classList.toggle('hide',!sp);$('death').classList.toggle('on',out&&deadT<2.4);
   let top='';if(out&&deadT>=2.4){top=mode!=='coop'?`Respawning in ${Math.max(1,Math.ceil(me.respT||0))}…`:`You're out until the squad clears this wave`;if(!sp)top+='<br><small style="opacity:.75">No one to spectate</small>'}
   $('specTop').classList.toggle('hide',!top);if($('specTop').dataset.h!==top){$('specTop').innerHTML=top;$('specTop').dataset.h=top}
   if(sp){const v=remotes.get(specId);if(v&&v.p){const L=specList(),n=String(v.p.n);if($('specN').textContent!==n){$('specN').textContent=n;$('specN').style.color=PALCSS[v.p.c]||'#fff'}
-    const t=`${v.p.hp} hp · ${v.p.k} splats · ${L.indexOf(specId)+1}/${L.length}${TOUCH?'':' · Q/E or click to switch'}`;if($('specS').textContent!==t)$('specS').textContent=t}}}
+    const t=`${v.p.hp} hp · ${v.p.k} splats · ${(GUNS[v.p.g||0]||GUNS[0]).name} · ${L.indexOf(specId)+1}/${L.length}${TOUCH?'':' · Q/E or click to switch'}`;if($('specS').textContent!==t)$('specS').textContent=t}}}
 $('specPrev').onclick=e=>{e.stopPropagation();specNext(-1)};$('specNext').onclick=e=>{e.stopPropagation();specNext(1)};
 function updateCam(dt){
   if(outNow()){deadCam(dt);return}
+  specRig.visible=false;
   const target=(scoping&&gunId!==4&&!me.down&&me.reloadT<=0&&me.slideT<=0&&me.vaultT<=0)?1:0;scopeAmt+=(target-scopeAmt)*Math.min(1,dt*12*(GUNS[gunId].adsSp||1));
   const hs=hspeed(),sprintK=Math.max(0,Math.min(1,(hs-7)/3));
   const fov=75/(1+(GUNS[gunId].zoom-1)*scopeAmt)+8*sprintK*(1-scopeAmt);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
