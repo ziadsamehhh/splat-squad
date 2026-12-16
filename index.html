@@ -32,6 +32,39 @@ button.md.on{background:#fff;color:#0c1122}
 .keys{margin-top:14px;font-size:13px;opacity:.75;line-height:1.7}
 kbd{background:#2b3556;border-radius:5px;padding:1px 6px;font:600 12px Rubik}
 #hud{position:fixed;inset:0;pointer-events:none}
+/* ---- admin ---- */
+#admFeed{position:fixed;right:16px;top:150px;width:min(340px,80vw);display:flex;flex-direction:column;gap:8px;z-index:30;pointer-events:none}
+.acard{display:flex;gap:10px;align-items:flex-start;background:rgba(12,17,34,.92);border-left:4px solid #ffcc00;border-radius:12px;padding:10px 12px;box-shadow:0 10px 26px rgba(0,0,0,.45);font:600 13.5px/1.35 Rubik,sans-serif;color:#fff;animation:acin .45s cubic-bezier(.2,1.4,.4,1);transition:opacity .5s,transform .5s}
+.acard.out{opacity:0;transform:translateX(40px)}
+.acard .ai{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:#2b3556}
+.acard b{color:#ffcc00}.acard small{display:block;opacity:.75;font-weight:500;margin-top:3px}
+.acard.kick{border-color:#f59e0b}.acard.kick .ai{background:#7a4a08}.acard.tban{border-color:#ef4444}.acard.tban .ai{background:#7f1d1d}
+.acard.pban{border-color:#b91c1c}.acard.pban .ai{background:#450a0a}.acard.notify{border-color:#3b82f6}.acard.notify .ai{background:#1e3a8a}
+@keyframes acin{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+#admP{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,8,18,.55);backdrop-filter:blur(3px)}
+#admP .ap{width:min(560px,94vw);max-height:92vh;overflow:auto;background:#10162a;border:1px solid #2b3556;border-radius:18px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);color:#fff;font-family:Rubik,sans-serif}
+#admP h2{font:20px Bungee,Rubik;margin:0 0 4px;color:#ff5a5f;display:flex;justify-content:space-between;align-items:center}
+#admP h2 button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+#admP label{display:block;font-size:12px;font-weight:800;letter-spacing:.5px;opacity:.75;margin:12px 0 6px;text-transform:uppercase}
+#admP input,#admP textarea{width:100%;box-sizing:border-box;background:#0a0f1f;border:2px solid #2b3556;border-radius:10px;color:#fff;padding:9px 11px;font:14px Rubik,sans-serif}
+#admP textarea{min-height:58px;resize:vertical}
+#admP .cmd{display:flex;gap:8px}#admP .cmd input{font-family:monospace}
+.apl{display:flex;flex-wrap:wrap;gap:6px}.apl button,.aks button,.adur button{background:#0a0f1f;border:2px solid #2b3556;border-radius:10px;color:#fff;padding:7px 11px;font:700 13px Rubik,sans-serif;cursor:pointer}
+.apl button.on,.adur button.on{border-color:#ffcc00;background:#1b2340}.apl button small{opacity:.6;font-weight:500;margin-left:4px}
+.aks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.aks button.on{color:#0c1122}
+.aks button[data-k=kick].on{background:#f59e0b;border-color:#f59e0b}.aks button[data-k=tban].on{background:#ef4444;border-color:#ef4444}.aks button[data-k=pban].on{background:#b91c1c;border-color:#b91c1c;color:#fff}.aks button[data-k=notify].on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.adur{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.adur input{width:110px!important}
+#admGo{margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;font:16px Bungee,Rubik;cursor:pointer;background:#ef4444;color:#fff}
+#admSt{min-height:18px;margin-top:8px;font-size:13px}
+.abans div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0a0f1f;border-radius:10px;padding:7px 10px;margin-top:6px;font-size:13px}
+.abans button{background:#2b3556;border:0;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font:700 12px Rubik}
+#banScr{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(ellipse at center,#3a0a10,#0a0205);color:#fff;font-family:Rubik,sans-serif;text-align:center;padding:20px}
+#banScr h1{font:clamp(34px,7vw,64px) Bungee,Rubik;color:#ff3b30;margin:0 0 10px;text-shadow:0 0 30px rgba(255,59,48,.5)}
+#banScr p{font-size:17px;margin:6px 0;opacity:.92}#banScr .bt{font:22px Bungee,Rubik;color:#ffcc00;margin-top:14px}
+#admMsg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:45;width:min(460px,90vw);background:#10162a;border:2px solid #3b82f6;border-radius:16px;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:#fff;font-family:Rubik,sans-serif;text-align:center;animation:acin .4s}
+#admMsg small{display:block;font:800 12px Rubik;letter-spacing:1.5px;color:#60a5fa;margin-bottom:6px}#admMsg div{font-size:17px;font-weight:600;white-space:pre-wrap;word-break:break-word}
+#admMsg button{margin-top:12px;background:#3b82f6;border:0;color:#fff;border-radius:10px;padding:8px 22px;font:700 14px Rubik;cursor:pointer}
+
 #death{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(140,0,20,.12),rgba(50,0,8,.8));z-index:4}
 #death.on{opacity:1}#death .dw{text-align:center}
 #death b{display:block;font:clamp(44px,10vw,104px) Bungee,Rubik,sans-serif;color:#ff3b30;text-shadow:0 5px 0 #3a0008,0 0 44px rgba(255,59,48,.65);letter-spacing:2px}
@@ -227,6 +260,24 @@ button.mp{font-size:13px;padding:8px 6px}button.mp.on{background:#fff;color:#0c1
   <div class="side" id="dSidePanel"><h3>Daily tasks</h3><div id="dSide"></div></div>
 </div>
 
+<div id="admFeed"></div>
+<div id="admP" class="hide"><div class="ap">
+  <h2>Admin panel<button id="admX" title="Close (Esc)">&times;</button></h2>
+  <div style="font-size:12px;opacity:.65">Press ; to open or close. Everyone in the game sees kicks, bans and messages.</div>
+  <label>Quick command</label>
+  <div class="cmd"><input id="admCmd" placeholder="tban Mohamed 1h spamming" autocomplete="off"><button class="b" id="admRun" style="padding:0 16px">Run</button></div>
+  <div style="font-size:11.5px;opacity:.6;margin-top:5px;font-family:monospace">kick NAME reason · tban NAME 30m|2h|1d|7d reason · pban NAME reason · notify NAME message</div>
+  <label>Player</label>
+  <div class="apl" id="admPl"></div>
+  <input id="admName" placeholder="…or type an account name (offline bans)" autocomplete="off" style="margin-top:8px">
+  <label>Action</label>
+  <div class="aks" id="admK"><button data-k="kick" class="on">Kick</button><button data-k="tban">Temp ban</button><button data-k="pban">Perm ban</button><button data-k="notify">Notify</button></div>
+  <div id="admDurW"><label>Ban length</label><div class="adur" id="admDur"><button data-m="10">10m</button><button data-m="60" class="on">1h</button><button data-m="360">6h</button><button data-m="1440">1d</button><button data-m="10080">7d</button><button data-m="43200">30d</button><input id="admMin" placeholder="custom minutes" inputmode="numeric"></div></div>
+  <label id="admRl">Reason</label><textarea id="admR" maxlength="200" placeholder="Why?"></textarea>
+  <button id="admGo">Kick player</button><div id="admSt"></div>
+  <label>Active bans</label><div class="abans" id="admBans"><div style="opacity:.6">Loading…</div></div>
+</div></div>
+<div id="banScr" class="hide"><div><h1>You are banned</h1><p id="banWhy"></p><p id="banBy" style="opacity:.7"></p><div class="bt" id="banT"></div></div></div>
 <div id="death"><div class="dw"><b id="deathT">SPLATTED</b><small id="deathS"></small></div></div>
 <div id="hud" class="hide">
   <div id="adsv"></div>
@@ -1052,7 +1103,7 @@ function setGun(i,quiet){
   try{localStorage.setItem('ss_gun',i)}catch(e){}
 }
 
-addEventListener('keydown',e=>{if(!started||document.activeElement.tagName==='INPUT')return;if(spectating()&&!e.repeat&&['KeyE','ArrowRight','Space','KeyQ','ArrowLeft'].includes(e.code)){e.preventDefault();specNext(e.code==='KeyQ'||e.code==='ArrowLeft'?-1:1);return}if(e.code==='Enter'&&tut<TUT.length){tut=TUT.length;$('tut').classList.add('hide')}if(['Space','KeyC'].includes(e.code))e.preventDefault();
+addEventListener('keydown',e=>{if(!started||['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||!$('admP').classList.contains('hide'))return;if(spectating()&&!e.repeat&&['KeyE','ArrowRight','Space','KeyQ','ArrowLeft'].includes(e.code)){e.preventDefault();specNext(e.code==='KeyQ'||e.code==='ArrowLeft'?-1:1);return}if(e.code==='Enter'&&tut<TUT.length){tut=TUT.length;$('tut').classList.add('hide')}if(['Space','KeyC'].includes(e.code))e.preventDefault();
   if(!keys[e.code]){if(e.code==='KeyC')trySlide();if(e.code==='KeyR')reload();if(e.code==='KeyG')throwGren();
     if(/^Digit[1-4]$/.test(e.code)&&!me.down&&gunId!==4){const i=+e.code[5]-1;if(i!==gunId)setGun(i)}}
   keys[e.code]=true});
@@ -1068,7 +1119,7 @@ let tutOn=true;try{tutOn=localStorage.getItem('ss_tut')!=='0'}catch(e){}
 $('bTut').textContent='Tutorial: '+(tutOn?'On':'Off');
 $('bTut').onclick=()=>{tutOn=!tutOn;$('bTut').textContent='Tutorial: '+(tutOn?'On':'Off');try{localStorage.setItem('ss_tut',tutOn?'1':'0')}catch(e){}};
 async function leaveToLobby(forced){
-  if(leaveToLobby.busy)return;
+  if(leaveToLobby.busy||banInfo)return;
   if(!forced&&isHost&&Object.keys(players).length&&!confirm('You are hosting. Leaving ends the room for your friends. Leave anyway?'))return;
   leaveToLobby.busy=true;$('pLobby').textContent='Saving and leaving…';
   try{await Promise.race([flush(),new Promise(r=>setTimeout(r,2500))])}catch(_){}
@@ -1225,7 +1276,7 @@ document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>{menuTab=b.data
   if(menuTab==='shop')renderShop();if(menuTab==='load')renderLoad()});
 // login screen
 async function doAuth(fn){const n=$('aName').value.trim(),pw=$('aPass').value;$('astatus').textContent=fn==='ss_register'?'Creating account…':'Logging in…';
-  try{setProfile(await api(fn,{p_name:n,p_pass:pw}));$('astatus').textContent='';$('auth').classList.add('hide');$('main').classList.remove('hide');renderLB();flashMsg(fn==='ss_register'?'Welcome, '+acct.name+'! You start with 100 coins.':'Welcome back, '+acct.name+'!')}
+  try{setProfile(await api(fn,{p_name:n,p_pass:pw}));$('astatus').textContent='';$('auth').classList.add('hide');$('main').classList.remove('hide');renderLB();hello();flashMsg(fn==='ss_register'?'Welcome, '+acct.name+'! You start with 100 coins.':'Welcome back, '+acct.name+'!')}
   catch(e){$('astatus').textContent=e.message}}
 $('aLogin').onclick=()=>doAuth('ss_login');$('aMake').onclick=()=>doAuth('ss_register');
 $('aPass').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth('ss_login')});
@@ -1235,6 +1286,80 @@ $('aGuest').onclick=()=>{$('auth').classList.add('hide');$('main').classList.rem
   let back=false;try{back=sessionStorage.getItem('ss_back')==='1';sessionStorage.removeItem('ss_back')}catch(e){}
   if(!tok){if(!back){$('main').classList.add('hide');$('auth').classList.remove('hide')}return}
   try{acct={token:tok};setProfile(await api('ss_me',{p_token:tok}))}catch(e){acct=null;if(/Not logged in/.test(e.message))try{localStorage.removeItem('ss_tok')}catch(_){}renderAcct();$('main').classList.add('hide');$('auth').classList.remove('hide');$('astatus').textContent=/reach/.test(e.message)?e.message:''}})();
+// ---------- sessions, bans and the admin panel ----------
+let mySid=null;try{mySid=sessionStorage.getItem('ss_sid')}catch(e){}
+let banInfo=null;
+async function hello(){try{const r=await api('ss_hello',{p_sid:mySid,p_token:acct&&acct.token||null,p_name:myName});mySid=r.sid;try{sessionStorage.setItem('ss_sid',mySid)}catch(e){}if(r.ban)showBan(r.ban)}catch(e){if(/sid|uuid/i.test(e.message)){mySid=null;try{sessionStorage.removeItem('ss_sid')}catch(_){}}}}
+function fmtLeft(sec){sec=Math.max(0,Math.round(sec));const d=sec/86400|0,h=sec%86400/3600|0,m=sec%3600/60|0,s2=sec%60;return d?`${d}d ${h}h`:h?`${h}h ${m}m`:m?`${m}m ${s2}s`:`${s2}s`}
+function fmtDur(min){return min>=1440&&min%1440===0?(min/1440)+(min===1440?' day':' days'):min>=60&&min%60===0?(min/60)+(min===60?' hour':' hours'):min+(min===1?' minute':' minutes')}
+function showBan(b){banInfo=b;$('banScr').classList.remove('hide');$('banWhy').textContent=b.reason?'Reason: '+b.reason:'No reason given';$('banBy').textContent='Banned by '+(b.by||'an admin');banTick();
+  try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+  if(started)setTimeout(()=>{try{if(peer)peer.destroy()}catch(_){}started=false;$('hud').classList.add('hide');$('pause').classList.add('hide')},1500)}
+function banTick(){if(!banInfo)return;if(banInfo.perm){$('banT').textContent='Permanent';return}const left=(new Date(banInfo.until)-Date.now())/1000;
+  if(left<=0){$('banT').innerHTML='Your ban is over. <button class="b" onclick="location.reload()" style="margin-left:8px">Reload</button>';banInfo=null;return}$('banT').textContent='Ends in '+fmtLeft(left)}
+setInterval(banTick,1000);
+setTimeout(hello,1500);setInterval(()=>{if(started)hello()},60000);
+// announcement cards on the side
+function admCard(a){const ic={kick:'👢',tban:'⏳',pban:'⛔',notify:'📢'}[a.kind]||'!';const T=esc(a.target),B=esc(a.by);let t;
+  if(a.kind==='kick')t=`<b>${T}</b> has been kicked from the game by <b>${B}</b>`;
+  else if(a.kind==='tban'){const mins=a.mins||Math.max(1,Math.round((new Date(a.until)-Date.now())/60000));t=`<b>${T}</b> has been temporarily banned for ${fmtDur(mins)} by <b>${B}</b>`}
+  else if(a.kind==='pban')t=`<b>${T}</b> has been permanently banned by <b>${B}</b>`;
+  else t=`<b>${B}</b> sent a message to <b>${T}</b>`;
+  if(a.reason&&a.kind!=='notify')t+=`<small>Reason: ${esc(a.reason)}</small>`;
+  const el=document.createElement('div');el.className='acard '+a.kind;el.innerHTML=`<div class="ai">${ic}</div><div>${t}</div>`;$('admFeed').prepend(el);snd(a.kind==='notify'?'tick':'down',.5);
+  setTimeout(()=>el.classList.add('out'),9000);setTimeout(()=>el.remove(),9600);while($('admFeed').children.length>5)$('admFeed').lastChild.remove()}
+const seenAdm=new Set();
+function applyAdm(a){if(!a||seenAdm.has(a.id))return;seenAdm.add(a.id);admCard(a);
+  if(!a.sid||a.sid!==mySid)return;
+  if(a.kind==='notify'){const m=document.createElement('div');m.id='admMsg';m.innerHTML=`<small>MESSAGE FROM ${esc(String(a.by).toUpperCase())}</small><div>${esc(a.reason)}</div><button>OK</button>`;
+    document.getElementById('admMsg')?.remove();document.body.appendChild(m);m.querySelector('button').onclick=()=>m.remove();setTimeout(()=>m.remove(),15000);snd('kill');return}
+  if(a.kind==='kick'){try{sessionStorage.setItem('ss_kick',JSON.stringify({by:a.by,reason:a.reason}))}catch(e){}setTimeout(()=>leaveToLobby(true),1800);return}
+  if(a.kind==='tban'||a.kind==='pban')showBan({reason:a.reason,by:a.by,until:a.until,perm:a.kind==='pban'})}
+// other games only obey actions the server confirms an admin really made
+async function recvAdm(id){if(seenAdm.has(id))return;try{const a=await api('ss_action',{p_id:id});if(a&&a.id)applyAdm(a)}catch(e){}}
+function netAdm(id){const m={t:'adm',id};if(isHost)broadcast(m);else if(hostConn&&hostConn.open)hostConn.send(m)}
+// panel
+let admSel=null,admKind='kick',admMins=60;
+function admOpen(){if(!acct||!acct.admin)return;try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}$('admP').classList.remove('hide');admRender();admBans();setTimeout(()=>$('admCmd').focus(),30)}
+function admClose(){$('admP').classList.add('hide');document.activeElement&&document.activeElement.blur()}
+function admRender(){const rows=Object.entries(allPoses||{}).filter(([id,p])=>id!==myId&&p&&p.n);
+  $('admPl').innerHTML=rows.length?rows.map(([id,p])=>`<button data-sid="${esc(p.sid||'')}" class="${admSel&&admSel.sid===p.sid?'on':''}" ${p.sid?'':'disabled title="Still connecting"'}>${esc(p.n)}<small>${p.lv?'Lv '+p.lv:'guest'}</small></button>`).join(''):'<span style="opacity:.6;font-size:13px">'+(started?'No other players in this game.':'Not in a game. Type an account name below to ban someone.')+'</span>';
+  $('admPl').querySelectorAll('button[data-sid]').forEach(b=>b.onclick=()=>{const p=Object.values(allPoses).find(q=>q.sid===b.dataset.sid);admSel={sid:b.dataset.sid,n:p?p.n:'?'};$('admName').value='';admRender()});
+  $('admK').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===admKind));
+  $('admDurW').style.display=admKind==='tban'?'':'none';$('admRl').textContent=admKind==='notify'?'Message':'Reason';$('admR').placeholder=admKind==='notify'?'What do you want to tell them?':'Why?';
+  const who=admSel?admSel.n:($('admName').value.trim()||'player');
+  $('admGo').textContent={kick:'Kick '+who,tban:'Temp ban '+who+' for '+fmtDur(admMins),pban:'Permanently ban '+who,notify:'Send to '+who}[admKind];
+  $('admGo').style.background={kick:'#f59e0b',tban:'#ef4444',pban:'#b91c1c',notify:'#3b82f6'}[admKind]}
+async function admBans(){try{const L=await api('ss_admin_bans',{p_token:acct.token});
+  $('admBans').innerHTML=L.length?L.map(b=>`<div><span><b>${esc(b.name||'?')}</b> · ${b.perm?'permanent':'ends in '+fmtLeft((new Date(b.until)-Date.now())/1000)}<br><small style="opacity:.65">${esc(b.reason||'')}</small></span><button data-id="${b.id}">Unban</button></div>`).join(''):'<div style="opacity:.6">No active bans.</div>';
+  $('admBans').querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('ss_unban',{p_token:acct.token,p_id:+b.dataset.id});admBans()}catch(e){$('admSt').textContent=e.message}})}catch(e){$('admBans').innerHTML='<div>'+esc(e.message)+'</div>'}}
+async function admDo(kind,sid,name,mins,reason){$('admSt').style.color='#fff';$('admSt').textContent='Working…';
+  try{const a=await api('ss_admin',{p_token:acct.token,p_kind:kind,p_sid:sid||null,p_name:sid?null:name,p_minutes:kind==='tban'?mins:0,p_reason:reason||''});a.mins=mins;
+    seenAdm.delete(a.id);applyAdm(a);if(a.sid&&started)netAdm(a.id);
+    $('admSt').style.color='#22c55e';$('admSt').textContent='Done: '+a.target+(kind==='notify'?' got your message':' '+({kick:'was kicked',tban:'is banned for '+fmtDur(mins),pban:'is permanently banned'}[kind]))+'.';
+    $('admR').value='';$('admCmd').value='';if(kind!=='notify')admSel=null;admRender();admBans()}
+  catch(e){$('admSt').style.color='#ff6b6b';$('admSt').textContent=e.message}}
+function parseDur(t){const m=/^(\d+)\s*(m|min|h|d|w)?$/i.exec(t||'');if(!m)return 0;const n=+m[1],u=(m[2]||'m').toLowerCase()[0];return n*({m:1,h:60,d:1440,w:10080}[u])}
+function admRunCmd(){const parts=$('admCmd').value.trim().split(/\s+/);const kind={kick:'kick',tban:'tban',pban:'pban',notify:'notify',ban:'pban',msg:'notify'}[(parts[0]||'').toLowerCase()];
+  if(!kind||!parts[1]){$('admSt').style.color='#ff6b6b';$('admSt').textContent='Try: kick NAME reason · tban NAME 1h reason · pban NAME reason · notify NAME message';return}
+  const nm=parts[1];let rest=parts.slice(2),mins=0;if(kind==='tban'){mins=parseDur(rest[0]);if(!mins){$('admSt').style.color='#ff6b6b';$('admSt').textContent='Give a length like 30m, 2h, 1d or 7d';return}rest=rest.slice(1)}
+  const p=Object.entries(allPoses||{}).find(([id,q])=>id!==myId&&q&&q.n&&String(q.n).toLowerCase()===nm.toLowerCase());
+  admDo(kind,p&&p[1].sid,nm,mins,rest.join(' '))}
+$('admX').onclick=admClose;$('admP').onclick=e=>{if(e.target.id==='admP')admClose()};$('admP').addEventListener('mousedown',e=>e.stopPropagation());
+$('admK').querySelectorAll('button').forEach(b=>b.onclick=()=>{admKind=b.dataset.k;admRender()});
+$('admDur').querySelectorAll('button').forEach(b=>b.onclick=()=>{admMins=+b.dataset.m;$('admMin').value='';$('admDur').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));admRender()});
+$('admMin').oninput=()=>{const v=+$('admMin').value;if(v>0){admMins=v;$('admDur').querySelectorAll('button').forEach(x=>x.classList.remove('on'));admRender()}};
+$('admName').oninput=()=>{if($('admName').value.trim())admSel=null;admRender()};
+$('admRun').onclick=admRunCmd;$('admCmd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();admRunCmd()}});
+$('admGo').onclick=()=>{const name=$('admName').value.trim();if(!admSel&&!name){$('admSt').style.color='#ff6b6b';$('admSt').textContent='Pick a player or type an account name';return}
+  if(admKind==='notify'&&!$('admR').value.trim()){$('admSt').style.color='#ff6b6b';$('admSt').textContent='Write a message first';return}
+  admDo(admKind,admSel&&admSel.sid,name,admMins,$('admR').value.trim())};
+addEventListener('keydown',e=>{if(e.code==='Semicolon'&&acct&&acct.admin){const typing=document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!$('admP').contains(document.activeElement);if(typing)return;
+    if($('admP').classList.contains('hide')){e.preventDefault();admOpen()}else if(document.activeElement.id!=='admR'&&document.activeElement.id!=='admCmd'&&document.activeElement.id!=='admName'&&document.activeElement.id!=='admMin'){e.preventDefault();admClose()}}
+  else if(e.code==='Escape'&&!$('admP').classList.contains('hide'))admClose()},true);
+setInterval(()=>{if(!$('admP').classList.contains('hide')&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA')admRender()},1500);
+// show why you were sent back to the lobby
+try{const k=sessionStorage.getItem('ss_kick');if(k){sessionStorage.removeItem('ss_kick');const o=JSON.parse(k);setTimeout(()=>{const m=document.createElement('div');m.id='admMsg';m.style.borderColor='#f59e0b';m.innerHTML=`<small style="color:#fbbf24">YOU WERE KICKED</small><div>${esc(o.by)} kicked you from the game${o.reason?':<br>'+esc(o.reason):'.'}</div><button style="background:#f59e0b">OK</button>`;document.body.appendChild(m);m.querySelector('button').onclick=()=>m.remove()},600)}}catch(e){}
 // earning xp in game
 let pend={xp:0,st:{}},repT=20,minAcc=0,xpgA=0,xpgN=0,lastNade=0,lastWave=0,winSeen=false;
 function earn(xp,stat,n=1){if(!acct||!started)return;pend.xp+=xp;if(stat)pend.st[stat]=(pend.st[stat]||0)+n;if(xp>0){xpgN=(xpgA>0?xpgN:0)+xp;xpgA=1.6;$('xpg').textContent='+'+xpgN+' XP'}}
@@ -1414,7 +1539,7 @@ let peer=null,isHost=false,conns=[],hostConn=null,myId='me',roomCode='';
 const players={};// host only: id -> pose
 const G={wave:0,inter:20,over:0,msg:'',mini:null,miniT:90,nextMini:3+(Math.random()<.5?1:0)};let netG={wave:0,left:0,msg:''};
 let bots=[],botSeq=1;
-const pose=()=>({t:'p',n:myName,c:myColor,tm:myTeam,x:+me.pos.x.toFixed(2),y:+me.pos.y.toFixed(2),z:+me.pos.z.toFixed(2),yaw:+me.yaw.toFixed(2),e:+me.eye.toFixed(2),pt:+me.pitch.toFixed(2),g:gunId,sk:gunId<4?skinFor(gunId):'default',at:gunId<4?attStr(gunId):'',lv:acct?acct.level:0,d:me.down,dd:me.dead?1:0,a:+scopeAmt.toFixed(2),bl:me.down&&!me.dead&&mode==='coop'?Math.ceil(me.bleed):0,hp:Math.round(me.hp),k:me.kills});
+const pose=()=>({t:'p',sid:mySid,n:myName,c:myColor,tm:myTeam,x:+me.pos.x.toFixed(2),y:+me.pos.y.toFixed(2),z:+me.pos.z.toFixed(2),yaw:+me.yaw.toFixed(2),e:+me.eye.toFixed(2),pt:+me.pitch.toFixed(2),g:gunId,sk:gunId<4?skinFor(gunId):'default',at:gunId<4?attStr(gunId):'',lv:acct?acct.level:0,d:me.down,dd:me.dead?1:0,a:+scopeAmt.toFixed(2),bl:me.down&&!me.dead&&mode==='coop'?Math.ceil(me.bleed):0,hp:Math.round(me.hp),k:me.kills});
 function broadcast(m,except){for(const c of conns)if(c.open&&c!==except)try{c.send(m)}catch(e){}}
 function sendTo(id,m){const c=conns.find(x=>x.peer===id);if(c&&c.open)try{c.send(m)}catch(e){}}
 function sendHit(id,dmg){const m={t:'phit',to:id,by:myId,bn:myName,dmg,s:[+me.pos.x.toFixed(1),+me.pos.z.toFixed(1)]};if(isHost)sendTo(id,m);else if(hostConn&&hostConn.open)hostConn.send(m)}
@@ -1446,6 +1571,7 @@ function startHost(){
       else if(d.t==='phit'){if(d.to===myId)hurt(Math.min(250,d.dmg),d.by,d.bn,d.s);else sendTo(d.to,d)}
       else if(d.t==='kill'){feedMsg(d.txt);if(d.by===myId)killConfirm();broadcast(d,c)}
       else if(d.t==='feed'){feedMsg(d.txt);broadcast(d,c)}
+      else if(d.t==='adm'){recvAdm(d.id);broadcast(d,c)}
     });
     c.on('close',()=>{conns=conns.filter(x=>x!==c);const n=(players[c.peer]||{}).n;delete players[c.peer];if(n){const t=n+' left';feedMsg(t);broadcast({t:'feed',txt:t})}});
   });
@@ -1472,6 +1598,7 @@ function onClientData(d){
   else if(d.t==='phit')hurt(Math.min(250,d.dmg),d.by,d.bn,d.s);
   else if(d.t==='bshot')spawnBall(new V3(...d.o),new V3(...d.v),BOTC,'bot');
   else if(d.t==='feed')feedMsg(d.txt);
+  else if(d.t==='adm')recvAdm(d.id);
   else if(d.t==='kill'){feedMsg(d.txt);if(d.by===myId)killConfirm()}
   else if(d.t==='heal'){heal();if(d.k)me.kills=0;if(d.r){resetGlass();respawn()}}
 }
@@ -1547,6 +1674,7 @@ function netTick(){
 // ---------- start ----------
 function begin(){
   started=true;$('lobby').classList.add('hide');$('hud').classList.remove('hide');$('pause').classList.remove('hide');
+  hello();
   if(isHost)buildMap(mapSel);
   $('rotate').classList.add('on');earn(0,'games');lastWave=0;
   applyColor();respawn();tut=tutOn?0:TUT.length;tutT=0;tutLook=0;tutShots=0;tutSwitched=false;tutVault=false;tutGren=false;
